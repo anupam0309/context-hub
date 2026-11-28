@@ -1,0 +1,18 @@
+{
+  "description": "context-hub command guard (hooks/bash-guard.py). Linked by install.sh.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.local/share/context-hub/hooks/bash-guard.py codex",
+            "timeout": 10,
+            "statusMessage": "Checking command"
+          }
+        ]
+      }
+    ]
+  }
+}

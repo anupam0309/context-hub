@@ -1,0 +1,112 @@
+#!/bin/sh
+# Shared pre-push hook for every personal repo. install.sh copies it to ~/.local/share/context-hub/githooks
+# and points each repo's core.hooksPath there, so a context-hub branch switch cannot remove it.
+#   1. Checks every repo shares, on exactly what is being pushed: every commit of every ref, ref
+#      names and annotated tag messages. The privacy scan looks for private terms and identifying
+#      patterns, gitleaks for secrets, then a small model looks for names nobody listed yet.
+#   2. Then the repo's own .githooks/pre-push, if it has one, for checks only that repo needs.
+# It fails closed: a missing scanner, terms file, reviewer or gitleaks, or an object it cannot scan,
+# refuses the push. Only when the user asks, for one push:
+#   PRIVACY_REVIEW_WAIVE=1 skips the model review. The fixed scan and secrets still run.
+#   PRIVACY_SCAN_WAIVE=1 skips the fixed scan and the model review. Secrets are still scanned.
+set -eu
+remote_name=${1:-}
+remote_url=${2:-}
+root=$(git rev-parse --show-toplevel)
+hooks=$(cd "$(dirname "$0")" && pwd -P)
+scripts="$HOME/.agents/skills/privacy-scan/scripts"
+scan="$scripts/scan.py"
+review="$scripts/privacy.py"
+terms="$HOME/.config/privacy-scan/terms.txt"
+zero=0000000000000000000000000000000000000000
+input=$(cat)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-push: gitleaks is not installed, so secrets cannot be scanned. Refusing to push." >&2
+  exit 1
+fi
+
+# The remote ref names reach the remote too (the local names never leave this machine).
+printf '%s\n' "$input" | awk -v z="$zero" 'NF == 4 && $2 != z { print $3 }' > "$tmp/ref-names.txt"
+
+# What the target already has, from the target itself. Local tracking refs can be stale, for example
+# after `git remote set-url`. If it cannot be read, nothing is excluded and the whole history is scanned.
+remote_tips() {
+  GIT_TERMINAL_PROMPT=0 git ls-remote --heads --tags "$remote_url" 2>/dev/null | awk '{ print $1 "^{commit}" }' \
+    | git cat-file --batch-check='%(objectname) %(objecttype)' | awk '$2 == "commit" { printf " %s", $1 }'
+}
+
+# One git log range per pushed ref.
+set --
+tips_read=""
+tips=""
+for pair in $(printf '%s\n' "$input" | awk 'NF == 4 { print $2 ":" $4 }'); do
+  local_sha=${pair%%:*}
+  remote_sha=${pair#*:}
+  [ "$local_sha" = "$zero" ] && continue  # deleting a remote ref sends no content
+  # Follow tags down to the object they name, keeping every tag message on the way.
+  obj=$local_sha
+  type=$(git cat-file -t "$obj")
+  while [ "$type" = tag ]; do
+    # The tagger's name reaches the remote too. Its email is left out: it is the pusher's own git
+    # identity, which the commit checks already cover, and a file check would stop every tag on it.
+    { git cat-file tag "$obj" | sed -n '/^$/q; s/^tagger \(.*\) <.*/tagger: \1/p'
+      git cat-file tag "$obj" | sed '1,/^$/d'; } > "$tmp/tag-$obj.txt"
+    obj=$(git cat-file tag "$obj" | awk '/^object / { print $2; exit }')
+    type=$(git cat-file -t "$obj")
+  done
+  if [ "$type" != commit ]; then
+    echo "pre-push: $obj is a $type, not a commit. The privacy check cannot scan it, so the push is refused." >&2
+    exit 1
+  fi
+  if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    set -- "$@" "$remote_sha..$obj"
+  else
+    if [ -z "$tips_read" ]; then tips=$(remote_tips); tips_read=yes; fi
+    if [ -n "$tips" ]; then set -- "$@" "$obj --not$tips"; else set -- "$@" "$obj"; fi
+  fi
+done
+
+if [ "${PRIVACY_SCAN_WAIVE:-}" = 1 ]; then
+  echo "pre-push: privacy scan and model review waived for this push. Secrets are still scanned." >&2
+  for range in "$@"; do
+    gitleaks git --log-opts="--diff-merges=first-parent $range" --redact --no-banner "$root"
+  done
+else
+  if [ ! -f "$scan" ] || [ ! -f "$review" ] || [ ! -f "$terms" ]; then
+    echo "pre-push: privacy-scan or its terms file is missing on this machine. Refusing to push." >&2
+    echo "Run agent-kit/install.sh in your context-hub clone." >&2
+    exit 1
+  fi
+  if [ "$#" -gt 0 ]; then
+    count=$#
+    for range in "$@"; do set -- "$@" --range "$range"; done
+    shift "$count"
+    for file in "$tmp"/*.txt; do set -- "$@" --remote-path "$file"; done
+    # A push to a bare URL, not a configured remote, may reach a wider audience: skip nothing.
+    strict=""
+    if ! git remote | grep -qxF "$remote_name"; then strict="--strict"; fi
+    python3 -I "$scan" --repo "$root" $strict "$@"
+    # Only once the fixed checks pass: a known term is a stop without spending a model call.
+    if [ "${PRIVACY_REVIEW_WAIVE:-}" = 1 ]; then
+      echo "pre-push: model review waived for this push. The fixed scan and secrets still ran." >&2
+    else
+      python3 -I "$review" review --repo "$root" --push-url "$remote_url" $strict "$@"
+    fi
+  else
+    # Only deletions: no commits go out, and the remote already has the names being deleted.
+    python3 -I "$scan" --path "$tmp/ref-names.txt"
+  fi
+fi
+# Tag messages and ref names are not commits, so gitleaks reads them as files.
+if ! gitleaks dir --redact --no-banner "$tmp" >&2; then
+  echo "pre-push: gitleaks found a secret in a ref name or tag message, or could not run. Refusing to push." >&2
+  exit 1
+fi
+
+own="$root/.githooks/pre-push"
+if [ -x "$own" ] && [ "$(cd "$root/.githooks" && pwd -P)" != "$hooks" ]; then
+  printf '%s\n' "$input" | "$own" "$remote_name" "$remote_url"
+fi

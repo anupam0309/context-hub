@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -I ~/.local/share/context-hub/hooks/bash-guard.py copilot",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "model": "claude-haiku-5-5",
+  "runs": 3,
+  "recall": 1.0,
+  "falsePositives": 0
+}
