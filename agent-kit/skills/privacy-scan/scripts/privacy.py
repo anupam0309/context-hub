@@ -268,12 +268,17 @@ def call_model(system: str, user: str) -> tuple[list[dict], float]:
     exe = shutil.which("claude")
     if not exe:
         raise ReviewError("the claude CLI is not on PATH. Install it and log in, or waive the review once.")
-    command = [exe, "-p", "--model", MODEL, "--system-prompt", system,
-               # No tools, MCP servers, user settings or hooks: the call only reads the text it is given.
-               "--tools", "", "--strict-mcp-config", "--setting-sources", "project",
-               "--no-session-persistence", "--max-budget-usd", BUDGET_USD,
-               "--output-format", "json", "--json-schema", json.dumps(SCHEMA)]
-    with tempfile.TemporaryDirectory() as empty:  # so no repository's project settings load
+    # The system prompt goes in a file: it has line breaks, and on Windows a `claude.cmd` shim (an npm
+    # install) cuts an argument at its first line break.
+    with tempfile.TemporaryDirectory() as empty, tempfile.TemporaryDirectory() as prompt_dir:
+        prompt = Path(prompt_dir) / "system-prompt.txt"
+        prompt.write_text(system, encoding="utf-8")
+        command = [exe, "-p", "--model", MODEL, "--system-prompt-file", str(prompt),
+                   # No tools, MCP servers, user settings or hooks: the call only reads the text it is given.
+                   "--tools", "", "--strict-mcp-config", "--setting-sources", "project",
+                   "--no-session-persistence", "--max-budget-usd", BUDGET_USD,
+                   "--output-format", "json", "--json-schema", json.dumps(SCHEMA)]
+        # `empty` is the working folder, so no repository's project settings load.
         try:
             proc = subprocess.run(command, input=user.encode(), capture_output=True, cwd=empty,
                                   timeout=CALL_TIMEOUT, check=False)

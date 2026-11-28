@@ -63,9 +63,12 @@ class PrivacyCase(unittest.TestCase):
         self.addCleanup(patcher.stop)
         bin_dir = base / "bin"
         bin_dir.mkdir()
-        fake = bin_dir / "claude"
-        fake.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE}" "$@"\n')
-        fake.chmod(0o755)
+        if os.name == "nt":  # Windows finds commands by extension, so the stand-in is a .cmd shim
+            (bin_dir / "claude.cmd").write_text(f'@"{sys.executable}" "{FAKE}" %*\r\n')
+        else:
+            fake = bin_dir / "claude"
+            fake.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{FAKE}" "$@"\n')
+            fake.chmod(0o755)
         self.log = base / "calls.jsonl"
         env = {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "FAKE_CLAUDE_LOG": str(self.log),
                "FAKE_CANARY_LAST": " ".join(privacy.CANARY_LAST), "FAKE_CLAUDE_MODE": "ok"}
@@ -530,7 +533,8 @@ class PrivacyCase(unittest.TestCase):
         self.assertIn(f"code name {entry.code}", out)
         self.assertNotIn(PERSON.lower(), out.lower())
         self.assertEqual([c["id"] for c in self.pending()], ["p2"])
-        self.assertEqual(stat.S_IMODE(self.terms.stat().st_mode), 0o600)
+        if os.name != "nt":  # Windows has no owner-only file mode bits to check
+            self.assertEqual(stat.S_IMODE(self.terms.stat().st_mode), 0o600)
 
     def test_each_choice_writes_its_line(self):
         self.two_pending()
@@ -610,7 +614,8 @@ class PrivacyCase(unittest.TestCase):
         self.assertIn("missing", out)
         self.assertFalse(self.terms.exists())
         self.assertEqual(self.run_cli("setup")[0], 0)
-        self.assertEqual(stat.S_IMODE(self.terms.stat().st_mode), 0o600)
+        if os.name != "nt":  # Windows has no owner-only file mode bits to check
+            self.assertEqual(stat.S_IMODE(self.terms.stat().st_mode), 0o600)
         self.assertEqual(scan.read_terms_file(self.terms), {})
         self.assertEqual(self.run_cli("setup", "--check")[0], 0)
 

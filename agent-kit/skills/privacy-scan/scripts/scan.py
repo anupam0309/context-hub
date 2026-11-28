@@ -701,16 +701,49 @@ def scan_repo(path: Path, base_ref: str | None, terms: list[re.Pattern[str]], ra
     return result
 
 
+def home_forms() -> tuple[list[str], list[str]]:
+    """Every way a path to the home folder can be written, longest first, and the account names.
+
+    HOME wins where it is set, as in Git Bash on Windows; Path.home() is the fallback. On Windows a path
+    can also show as C:/Users/x or /c/Users/x, so those forms count too."""
+    raws = [r for r in (os.environ.get("HOME"), str(Path.home())) if r]
+    forms: set[str] = set()
+    users: list[str] = []
+    for raw in raws:
+        path = Path(raw)
+        try:
+            resolved = str(path.resolve())
+        except OSError:
+            resolved = str(path)
+        for form in (raw, str(path), resolved):
+            forms.add(form.rstrip("/\\") or form)
+            forms.add(form.replace("\\", "/").rstrip("/") or "/")
+            drive = re.match(r"([A-Za-z]):[\\/](.*)", form)
+            if drive:  # Git Bash's /c/Users/x
+                forms.add("/" + drive[1].lower() + "/" + drive[2].replace("\\", "/").rstrip("/"))
+        if path.name and path.name not in users:
+            users.append(path.name)
+    # A root folder as home would turn every absolute path into ~.
+    return sorted((f for f in forms if len(f.strip("/\\:")) > 2), key=len, reverse=True), users
+
+
 def home_safe(text: str) -> str:
     """Text with the home folder shown as ~ and the account name as <user>: both name the person,
-    and the account name also turns up in other paths, such as a temp folder."""
-    for home in {str(Path.home().resolve()), str(Path.home())}:  # git shows resolved paths
-        if text == home or text.startswith(home + os.sep):
-            text = "~" + text[len(home):]
+    and the account name also turns up in other paths, such as a temp folder. On Windows the rest of
+    a home path is shown with forward slashes, as Git Bash shows it."""
+    windows = os.name == "nt"
+    forms, users = home_forms()
+    for home in forms:
+        head = text[:len(home)]
+        same = head.lower() == home.lower() if windows else head == home
+        rest = text[len(home):]
+        if same and (rest == "" or rest[0] in ("/\\" if windows else "/")):
+            text = "~" + (rest.replace("\\", "/") if windows else rest)
             break
-    user = Path.home().name
-    if len(user) >= 3:
-        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(user)}(?![A-Za-z0-9])", "<user>", text)
+    for user in users:
+        if len(user) >= 3:
+            flags = re.IGNORECASE if windows else 0
+            text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(user)}(?![A-Za-z0-9])", "<user>", text, flags=flags)
     return text
 
 
