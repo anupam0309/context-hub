@@ -1,0 +1,24 @@
+name: keep-alive
+# Free Supabase projects pause after a week without activity. Every 3 days this calls the connector's
+# public metadata endpoint and Supabase Auth's health endpoint. setup.sh sets the two repository
+# variables below. Which requests count as activity is not documented; if the project pauses anyway,
+# restore it from the Supabase dashboard.
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    if: vars.SUPABASE_URL != ''
+    steps:
+      - name: Call the function and Auth
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          # Supabase's publishable key: public by design, also served in the approve page.
+          KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          curl -fsS -o /dev/null "$URL/functions/v1/hub/.well-known/oauth-protected-resource"
+          curl -fsS -o /dev/null -H "apikey: $KEY" "$URL/auth/v1/health"

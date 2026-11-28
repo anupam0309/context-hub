@@ -1,0 +1,46 @@
+name: index
+# Builds the search index that chat apps read through the connector, and replaces the search-index
+# branch with it: one commit with no parent, so the branch never grows. main is never written. See hub#3.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: search-index
+  cancel-in-progress: true
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: python3 -I scripts/hub.py build "$RUNNER_TEMP/index" "$GITHUB_SHA"
+      # The only step that gets the token. A private repo needs it for ls-remote too.
+      - name: Replace the search-index branch
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          head=$(git -c http.extraheader="$auth" ls-remote "$url" refs/heads/main | cut -f1)
+          if [ -z "$head" ]; then
+            echo "Could not read main's head from GitHub, so the index was not published." >&2
+            exit 1
+          fi
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "main moved on to $head. The run for that commit publishes the index."
+            exit 0
+          fi
+          cd "$RUNNER_TEMP/index"
+          git init -q
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "search index for $GITHUB_SHA"
+          git -c http.extraheader="$auth" push -q --force "$url" HEAD:refs/heads/search-index

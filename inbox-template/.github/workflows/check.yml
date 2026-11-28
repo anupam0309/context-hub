@@ -1,0 +1,15 @@
+name: check
+# Chat apps write notes here through the connector, where no local hook runs, so secrets are scanned on every push.
+on: [push]
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

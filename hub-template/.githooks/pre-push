@@ -1,0 +1,35 @@
+#!/bin/sh
+# Refuse to push a hub that breaks AGENTS.md or leaks private details.
+# Checks the commit, not the working tree. Scans the whole tree to catch what phone or cloud
+# pushes let through, and every outgoing commit, so an add-then-remove pair cannot slip past.
+# With the context-hub agent kit, its install.sh turns this on: its shared push hook runs first, then this one.
+# Without it, enable it once per clone: git config core.hooksPath .githooks
+# PRIVACY_SCAN_WAIVE=1 skips the term scan for one push, only when the user asks. Secrets are still scanned.
+set -e
+root=$(git rev-parse --show-toplevel)
+scan="$HOME/.agents/skills/privacy-scan/scripts/scan.py"
+terms="$HOME/.config/privacy-scan/terms.txt"
+if [ ! -f "$scan" ] || [ ! -f "$terms" ]; then
+  echo "pre-push: privacy-scan or its term list is missing on this machine. Refusing to push." >&2
+  echo "Run the agent kit's install.sh (it creates $terms), or add the note through GitHub instead." >&2
+  exit 1
+fi
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-push: gitleaks is not installed, so secrets cannot be scanned. Refusing to push." >&2
+  exit 1
+fi
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git -C "$root" archive HEAD | tar -x -C "$tmp"
+python3 -I "$tmp/scripts/hub.py" check
+if git -C "$root" rev-parse -q --verify '@{u}' >/dev/null; then range='@{u}..HEAD'; else range='HEAD'; fi
+git -C "$root" log -p "$range" | grep '^+' > "$tmp/outgoing-commits.txt" || true
+if [ "${PRIVACY_SCAN_WAIVE:-}" = 1 ]; then
+  echo "pre-push: privacy scan waived for this push. Secrets are still scanned." >&2
+  gitleaks git --log-opts="$range" --redact --no-banner "$root"
+else
+  # --owned-only: nothing private belongs in the hub, even if the private remote already holds it.
+  # Only the names the user allowed for the hub itself (allow:<owner>/hub) are skipped, and only
+  # while its remote is confirmed private. The whole tree goes to that remote, so --remote-path.
+  python3 -I "$scan" --repo "$root" --remote-path "$tmp" --owned-only
+fi
