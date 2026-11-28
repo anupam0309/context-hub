@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; --bg: #f6f7f9; --ink: #18222d; --muted: #56636f; --line: #d5dce3; --accent: #2550b8; }
+@media (prefers-color-scheme: dark) { :root { --bg: #11171d; --ink: #e3e9ee; --muted: #9aa8b4; --line: #2c3944; --accent: #8fb0ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 34rem; margin: 3rem auto; padding: 0 1rem; }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+#status { color: var(--muted); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; }
+dt { color: var(--muted); }
+dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+.actions { display: flex; gap: .75rem; }
+button { font: inherit; padding: .5rem 1.1rem; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+#approve, #signin { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: not-allowed; }

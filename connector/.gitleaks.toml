@@ -1,0 +1,9 @@
+# gitleaks reads this file from the repo root. It keeps every default rule and allows only
+# Supabase publishable keys (sb_publishable_...), which are public by design: the approve page
+# serves one to every browser. Nothing else is allowed.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Supabase publishable keys are public"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]{20,}''']

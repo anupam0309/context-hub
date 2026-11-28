@@ -1,0 +1,7 @@
+node_modules/
+consent/dist/
+.DS_Store
+.env*
+!.env.example
+supabase/config.toml
+supabase/functions/_shared/settings.ts

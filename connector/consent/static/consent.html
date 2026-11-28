@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!--CSP-->
+<title>Approve hub access</title>
+<link rel="stylesheet" href="consent.css">
+<script type="module" src="consent.js"></script>
+</head>
+<body>
+<main id="page" hidden>
+  <h1>Hub access</h1>
+  <p id="status">Loading…</p>
+  <button id="signin" type="button" hidden>Sign in with GitHub</button>
+  <section id="details" hidden>
+    <dl>
+      <dt>App</dt><dd id="client"></dd>
+      <dt>Client ID</dt><dd id="client-id" class="mono"></dd>
+      <dt>Sends you back to</dt><dd id="redirect" class="mono"></dd>
+      <dt>Asks for</dt><dd id="scope"></dd>
+    </dl>
+    <p>Approving lets this app read the hub and save notes to its inbox.</p>
+    <div class="actions">
+      <button id="approve" type="button" disabled>Approve</button>
+      <button id="deny" type="button">Deny</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

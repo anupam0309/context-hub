@@ -1,0 +1,7 @@
+{
+	"imports": {
+		"@modelcontextprotocol/server": "npm:@modelcontextprotocol/server@2.3.1",
+		"jose": "npm:jose@6.2.15",
+		"zod": "npm:zod@4.6.7"
+	}
+}
