@@ -1,0 +1,32 @@
+# context-hub settings. setup.sh copies this file to `config` and fills in what it can.
+# One KEY=value per line, no spaces around =, no quotes. Lines starting with # are comments.
+# Never put tokens, passwords or secret keys here: those go into Supabase's function secrets.
+
+# Your GitHub username. The hub, inbox and approve-page repos live under it.
+GITHUB_OWNER=
+# The private repo that holds your hub pages.
+HUB_REPO=hub
+# The private repo where chat apps save notes.
+INBOX_REPO=hub-inbox
+# The public repo that serves the approve page on GitHub Pages. It holds only that small page.
+APPROVE_REPO=hub-approve
+HUB_BRANCH=main
+
+# The time zone for note dates, as an IANA name such as Europe/London or America/New_York.
+TIME_ZONE=UTC
+# Who commits the notes chat apps save. Leave the email empty to commit as the token's owner.
+COMMITTER_NAME=hub-mcp
+COMMITTER_EMAIL=
+
+# Your Supabase project's reference: the part before .supabase.co in its URL.
+SUPABASE_PROJECT_REF=
+# Supabase's publishable (browser) key. It is public by design: the approve page uses it.
+SUPABASE_PUBLISHABLE_KEY=
+
+# Where the approve page runs: github-pages (default, free, no card) or cloudflare-pages (stricter headers).
+APPROVE_HOST=github-pages
+# The approve page's address, without /consent. setup.sh fills it, for example
+# https://<owner>.github.io/<approve-repo> on GitHub Pages.
+APPROVE_URL=
+# Only for cloudflare-pages: the Pages project name.
+CLOUDFLARE_PROJECT=

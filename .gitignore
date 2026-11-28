@@ -1,0 +1,6 @@
+# Your settings: personal values, never committed
+/config
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
