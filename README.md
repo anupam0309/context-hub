@@ -123,3 +123,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Changes a
 ## License
 
 [MIT](LICENSE).
+
+Claude and Claude Code are trademarks of Anthropic. ChatGPT and Codex are trademarks of OpenAI. Antigravity and Gemini are trademarks of Google. Their names and logos appear only to show which tools context-hub works with. context-hub is not affiliated with or endorsed by any of them.
