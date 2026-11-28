@@ -9,6 +9,9 @@ import os
 import re
 import sys
 
+# The real CLI reads and writes UTF-8 on every system; Windows' default here is a code page.
+sys.stdin.reconfigure(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")
 text = sys.stdin.read()
 mode = os.environ.get("FAKE_CLAUDE_MODE", "ok")
 if os.environ.get("FAKE_CLAUDE_LOG"):

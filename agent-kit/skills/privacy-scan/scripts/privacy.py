@@ -602,7 +602,7 @@ def review_items(items: list[tuple[str, str]], root: Path | None = None, use_cac
     system = system_prompt()
     version = hashlib.sha256(f"{MODEL}\0{system}".encode()).hexdigest()[:12]
     cache_path = config_dir() / "reviewed.txt"
-    cache = set(cache_path.read_text().split()) if use_cache and cache_path.is_file() else set()
+    cache = set(cache_path.read_text(encoding="utf-8").split()) if use_cache and cache_path.is_file() else set()
     lines = prepare(items)
 
     def key(text: str) -> str:
@@ -676,7 +676,7 @@ def review_items(items: list[tuple[str, str]], root: Path | None = None, use_cac
 
     if use_cache and todo:
         if done:
-            existing = cache_path.read_text() if cache_path.is_file() else ""
+            existing = cache_path.read_text(encoding="utf-8") if cache_path.is_file() else ""
             write_private(cache_path, existing + "\n".join(done) + "\n")
     return review
 
@@ -757,8 +757,9 @@ def safe_location(location: str, candidates: list[str], flagged: list[str]) -> s
 
 
 def tilde(path: Path) -> str:
-    """A path with the home folder shown as ~ and the account name hidden."""
-    return scan.home_safe(str(path))
+    """A path with the home folder shown as ~ and the account name hidden. On Windows it uses forward
+    slashes, as Git Bash shows paths."""
+    return scan.home_safe(path.as_posix() if os.name == "nt" else str(path))
 
 
 # ---------------------------------------------------------------------------------------------
