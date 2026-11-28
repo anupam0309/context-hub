@@ -1,0 +1,89 @@
+"""setup.sh in dry-run mode, with a fake gh on PATH. Runs in Git Bash on Windows and bash on macOS and Linux.
+
+  python3 -I scripts/test_setup.py
+"""
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SETUP = os.path.join(ROOT, "setup.sh")
+FIXTURE = os.path.join(ROOT, "connector", "test", "fixtures", "settings.env")
+# shutil.which searches PATH. Plain "bash" on Windows can start WSL's bash from System32 instead of Git Bash.
+BASH = shutil.which("bash") or "bash"
+
+FAKE_GH = """#!/usr/bin/env bash
+case "$1 $2" in
+  "auth status") exit 0 ;;
+  "repo view") exit 1 ;;
+  "api user") echo octo-owner ;;
+  "api repos/"*) exit 1 ;;
+esac
+exit 0
+"""
+
+
+class DryRun(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.bin = os.path.join(self.tmp, "bin")
+        os.makedirs(self.bin)
+        gh = os.path.join(self.bin, "gh")
+        with open(gh, "w", newline="\n") as f:
+            f.write(FAKE_GH)
+        os.chmod(gh, 0o755)
+        self.config = os.path.join(self.tmp, "config")
+        shutil.copy(FIXTURE, self.config)
+
+    def setup(self, *args):
+        env = dict(os.environ, CONTEXT_HUB_CONFIG=self.config, PATH=self.bin + os.pathsep + os.environ["PATH"])
+        result = subprocess.run([BASH, SETUP, "--dry-run", *args], env=env, capture_output=True, text=True)
+        return result.returncode, result.stdout + result.stderr
+
+    def test_syntax(self):
+        self.assertEqual(subprocess.run([BASH, "-n", SETUP]).returncode, 0)
+
+    def test_init_creates_private_repos(self):
+        code, out = self.setup("init")
+        self.assertEqual(code, 0, out)
+        self.assertIn("would run: gh repo create octo-owner/hub --private", out)
+        self.assertIn("would run: gh repo create octo-owner/hub-inbox --private", out)
+        self.assertIn("would push the contents of", out)
+
+    def test_approve_page_uses_a_public_pages_repo(self):
+        code, out = self.setup("approve-page")
+        self.assertEqual(code, 0, out)
+        self.assertIn("would set APPROVE_URL", out)
+        self.assertIn("would run: gh repo create octo-owner/hub-approve --public", out)
+        self.assertIn("repos/octo-owner/hub-approve/pages", out)
+
+    def test_deploy_uses_the_api_bundler(self):
+        code, out = self.setup("deploy")
+        self.assertEqual(code, 0, out)
+        self.assertIn("functions deploy hub --no-verify-jwt --use-api --project-ref abcdefghijklmnopqrst", out)
+        self.assertIn("gh variable set SUPABASE_URL --body https://abcdefghijklmnopqrst.supabase.co", out)
+
+    def test_owner_rejects_a_bad_id(self):
+        code, out = self.setup("owner", "not-an-id")
+        self.assertNotEqual(code, 0)
+        self.assertIn("36 characters", out)
+
+    def test_dry_run_leaves_config_alone(self):
+        with open(self.config) as f:
+            before = f.read()
+        self.setup("init")
+        self.setup("approve-page")
+        with open(self.config) as f:
+            self.assertEqual(f.read(), before)
+
+    def test_unknown_command_fails(self):
+        code, out = self.setup("nope")
+        self.assertNotEqual(code, 0)
+        self.assertIn("Unknown command", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
