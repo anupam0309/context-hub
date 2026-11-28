@@ -1,0 +1,9 @@
+name: Idea or bug
+description: Something else to improve.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like, or what went wrong?
+    validations:
+      required: true

@@ -1,0 +1,56 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  connector:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: connector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: connector/package-lock.json
+      - run: npm ci
+      # Uses the fake settings in test/fixtures, since CI has no config.
+      - run: npm run check
+      - run: npm run parity
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hub template check
+        working-directory: hub-template
+        run: python -I scripts/hub.py check
+      - name: Tests (the install tests need symlinks, so Windows skips them)
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then python -I scripts/run_tests.py --portable; else python -I scripts/run_tests.py; fi
+      - name: setup.sh dry run
+        run: python -I scripts/test_setup.py
+      - name: Doc links
+        run: python -I scripts/check_links.py
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
