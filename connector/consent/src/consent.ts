@@ -42,11 +42,8 @@ async function ownerPage() {
 	const { data } = await supabase.auth.getSession();
 	if (data.session) {
 		say("Your user id. Copy it for the setup step, then close this page.");
-		setText("client", "You");
-		setText("client-id", data.session.user.id);
-		$("details").hidden = false;
-		$("approve").hidden = true;
-		$("deny").hidden = true;
+		setText("user-id", data.session.user.id);
+		$("owner").hidden = false;
 		await supabase.auth.signOut({ scope: "local" });
 		return;
 	}
