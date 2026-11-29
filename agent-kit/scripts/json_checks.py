@@ -83,12 +83,15 @@ def settings(path, guard, mode):
         problems.append(f"does not register {guard}")
     if not hides_attribution(data):
         missing["attribution"] = want["attribution"]
-        problems.append("does not hide commit and PR attribution")
+        problems.append("does not hide commit, PR and session-link attribution")
     if not missing:
         print(f"ok       {path} registers bash-guard and hides attribution")
         return 0
     print(f"DRIFT    {path} {' and '.join(problems)}")
-    print("         Add this to it (merge with any \"hooks\" already there), or ask your laptop agent to:")
+    how = "merge with any \"hooks\" already there"
+    if "attribution" in missing and isinstance(data, dict) and "attribution" in data:
+        how += ", and replace the \"attribution\" value it has"
+    print(f"         Add this to it ({how}), or ask your laptop agent to:")
     print(f"         {json.dumps(missing)}")
     return 1
 

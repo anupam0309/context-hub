@@ -133,6 +133,35 @@ class FreshInstall(unittest.TestCase):
         again = self.install("--check")
         self.assertEqual(again.returncode, 0, again.stdout)
 
+    @needs_symlinks
+    def test_settings_with_attribution_but_no_guard_get_only_the_hooks_entry(self):
+        self.install()
+        with open(self.settings(), encoding="utf-8") as handle:
+            no_guard = json.load(handle)
+        del no_guard["hooks"]
+        with open(self.settings(), "w", encoding="utf-8") as handle:
+            json.dump(no_guard, handle)
+        checked = self.install("--check")
+        self.assertEqual(checked.returncode, 1, checked.stdout)
+        entry = self.printed_entry(checked.stdout)
+        self.assertEqual(list(entry), ["hooks"])
+        with open(self.settings(), "w", encoding="utf-8") as handle:
+            json.dump(dict(no_guard, **entry), handle)
+        again = self.install("--check")
+        self.assertEqual(again.returncode, 0, again.stdout)
+
+    @needs_symlinks
+    def test_an_existing_attribution_value_is_named_for_replacing(self):
+        self.install()
+        with open(self.settings(), encoding="utf-8") as handle:
+            data = json.load(handle)
+        data["attribution"] = {"commit": "Co-Authored-By: someone"}
+        with open(self.settings(), "w", encoding="utf-8") as handle:
+            json.dump(data, handle)
+        checked = self.install("--check")
+        self.assertEqual(checked.returncode, 1, checked.stdout)
+        self.assertIn('replace the "attribution" value', checked.stdout)
+
     def test_apply_stops_before_changing_anything_when_links_fail(self):
         self.assert_stops_untouched("ln() { return 1; }\n")
 
