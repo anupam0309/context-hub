@@ -121,6 +121,25 @@ if [ "${MODE}" = "prune" ]; then
   exit 0
 fi
 
+# 0. Links. Git Bash on Windows copies files on `ln -s` unless native links are asked for, and Windows
+#    allows those only with Developer Mode or as administrator. Check before any file is moved.
+case "$(uname -s)" in
+  MINGW* | MSYS*) export MSYS="${MSYS:+${MSYS} }winsymlinks:nativestrict" ;;
+esac
+can_link() {
+  local tmp ok=1
+  tmp="$(mktemp -d)" || return 1
+  : > "${tmp}/target"
+  if ln -s "${tmp}/target" "${tmp}/link" 2>/dev/null && [ -L "${tmp}/link" ]; then ok=0; fi
+  rm -rf "${tmp}"
+  return "${ok}"
+}
+if [ "${MODE}" = "apply" ] && ! can_link; then
+  printf 'ERROR  cannot create links. Nothing was changed.\n' >&2
+  printf '       On Windows, turn on Developer Mode (search "Developer settings" in Start), then run this again.\n' >&2
+  exit 1
+fi
+
 # 1. Rules
 for cdir in "${CLAUDE_DIRS[@]}"; do
   write_file "${cdir}/CLAUDE.md" "@${ROOT}/AGENTS.md"
