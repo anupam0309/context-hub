@@ -90,6 +90,24 @@ class DryRun(unittest.TestCase):
         with open(self.config) as f:
             self.assertEqual(f.read(), before)
 
+    def test_signin_pushes_the_config_from_the_connector_folder(self):
+        # The Supabase CLI reads supabase/config.toml from the folder it runs in, so --workdir is not enough.
+        calls = os.path.join(self.tmp, "npx-calls.log").replace(os.sep, "/")
+        for name, body in (("npx", f'echo "$(pwd) :: $*" >> "{calls}"\n'), ("node", "exit 0\n")):
+            path = os.path.join(self.bin, name)
+            with open(path, "w", newline="\n") as f:
+                f.write("#!/usr/bin/env bash\n" + body)
+            os.chmod(path, 0o755)
+        env = dict(os.environ, CONTEXT_HUB_CONFIG=self.config, PATH=self.bin + os.pathsep + os.environ["PATH"])
+        result = subprocess.run([BASH, SETUP, "signin"], env=env, input="an-id\na-secret\n",
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with open(calls) as f:
+            pushes = [line for line in f.read().splitlines() if "config push" in line]
+        self.assertEqual(len(pushes), 1, pushes)
+        folder = pushes[0].split(" :: ")[0]
+        self.assertTrue(folder.endswith("/connector"), pushes[0])
+
     def test_owner_rejects_a_bad_id(self):
         code, out = self.setup("owner", "not-an-id")
         self.assertNotEqual(code, 0)

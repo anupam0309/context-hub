@@ -20,7 +20,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECTS="$(dirname "${ROOT}")"
 CONFIG="${CONTEXT_HUB_CONFIG:-${ROOT}/config}"
 CONNECTOR="${ROOT}/connector"
-SUPABASE_CLI="supabase@2.107.0"
+SUPABASE_CLI="supabase@2.122.1"
 WRANGLER="wrangler@4.158.0"
 
 DRY=0
@@ -308,8 +308,9 @@ cmd_signin() {
   [ -n "${id}" ] && [ -n "${secret}" ] || die "Both the client ID and the secret are needed."
   # Sign-ups stay on only until you have signed in once (step 9).
   (cd "${CONNECTOR}" && SIGNUP=true REGISTRATION=false CONTEXT_HUB_CONFIG="${CONFIG}" node scripts/settings.mjs >/dev/null)
-  SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID="${id}" SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET="${secret}" \
-    npx --yes "${SUPABASE_CLI}" config push --project-ref "$(ref)" --workdir "${CONNECTOR}" --yes
+  # Run from the connector folder: the CLI reads supabase/config.toml from where it runs.
+  (cd "${CONNECTOR}" && SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID="${id}" SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET="${secret}" \
+    npx --yes "${SUPABASE_CLI}" config push --project-ref "$(ref)" --yes)
   settings >/dev/null
   say "ok       GitHub sign-in is on. Next: SETUP.md step 8."
 }
