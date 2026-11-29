@@ -4,17 +4,20 @@
 //                     framing is blocked by the page itself (consent.ts keeps it hidden in a frame).
 //   cloudflare-pages  a _headers file sends the policy plus X-Frame-Options and no-store, which is stricter.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { readSettings } from "../scripts/settings.mjs";
 
 const s = readSettings();
-const dist = new URL("./dist/", import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: that keeps a slash before a Windows drive letter and %20 for spaces.
+const here = (path) => fileURLToPath(new URL(path, import.meta.url));
+const dist = here("./dist/");
 rmSync(dist, { force: true, recursive: true });
 mkdirSync(dist, { recursive: true });
-cpSync(new URL("./static/", import.meta.url).pathname, dist, { recursive: true });
+cpSync(here("./static/"), dist, { recursive: true });
 await build({
 	bundle: true,
-	entryPoints: [new URL("./src/consent.ts", import.meta.url).pathname],
+	entryPoints: [here("./src/consent.ts")],
 	format: "esm",
 	legalComments: "none",
 	logLevel: "warning",
