@@ -55,7 +55,7 @@ def load_agents(root=ROOT):
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if not name.endswith(".md"):
             continue
-        with open(os.path.join(folder, name)) as handle:
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
             meta, body = parse(handle.read())
         for key in ("name", "description", "tools", "model"):
             if not meta.get(key):
@@ -125,7 +125,7 @@ def target(home, host, name):
 
 def is_generated(path):
     try:
-        with open(path) as handle:
+        with open(path, encoding="utf-8", errors="replace") as handle:
             return bool(MARKER_RE.search(handle.read(2048)))
     except OSError:
         return False
@@ -144,7 +144,7 @@ def plan(root, home):
             if not os.path.exists(path):
                 steps.append(("write", path, content))
                 continue
-            with open(path) as handle:
+            with open(path, encoding="utf-8", errors="replace") as handle:
                 current = handle.read()
             if current == content:
                 steps.append(("ok", path, content))
@@ -189,7 +189,7 @@ def sync(root=ROOT, home=None, apply=True, out=print):
             os.makedirs(backup, exist_ok=True)
             shutil.move(path, os.path.join(backup, path.replace(os.sep, "_")))
             out(f"backed up {shown}")
-        with open(path, "w") as handle:
+        with open(path, "w", encoding="utf-8") as handle:
             handle.write(content)
         out(f"wrote    {shown}")
     return 0 if apply or drift == 0 else 1
