@@ -2,7 +2,8 @@
 
 This is the one list of setup steps. [SETUP-AGENT.md](SETUP-AGENT.md) and [SETUP-CHAT.md](SETUP-CHAT.md) are prompts that walk you through this same list.
 
-- **Time:** plan for an hour.
+- **Time:** about 30 minutes.
+- **Cost:** free. GitHub, Supabase and GitHub Pages on their free plans, no card needed.
 - **Where:** Git Bash on Windows, or Terminal on macOS or Linux. Run every command from your `context-hub` folder.
 - **Checks:** every step ends with a check. `./setup.sh doctor` runs all of them at once and names the first thing to fix.
 - **Secrets:** tokens and keys go into hidden prompts or into Supabase. Never into `config`, a chat, a commit or a screenshot.

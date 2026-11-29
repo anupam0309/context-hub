@@ -10,6 +10,8 @@
 
 **One memory for every AI tool you use.** Record a decision once, from any of your AI tools, and the others can look it up. Everything lives in private repos and a free Supabase project that you own.
 
+**Free and open source.** The free plans of GitHub and Supabase run it, and setup takes about 30 minutes.
+
 <!-- hero GIF and film link: added after the first recorded setup run -->
 
 ## What it is
@@ -103,7 +105,7 @@ Nothing, on the free plans of GitHub, Supabase and GitHub Pages. A chat app may 
 It helps. A laptop agent can walk you through every step, and the chat-app path works with more hand-holding.
 
 **How long does setup take?**
-Plan for an hour.
+About 30 minutes.
 
 ## Repo layout
 
