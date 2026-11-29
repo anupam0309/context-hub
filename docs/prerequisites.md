@@ -21,7 +21,7 @@ Collect these before [SETUP.md](../SETUP.md) step 1. `./setup.sh doctor` checks 
 | Python 3.9 or newer | The hub's `hub.py`, the agent kit and the privacy scan. Standard library only. | <https://www.python.org/downloads/> |
 | curl | The doctor's checks | Comes with Git Bash and macOS |
 | gitleaks | The push hook's secret scan | <https://github.com/gitleaks/gitleaks#installing> |
-| A laptop agent (recommended) | Walks you through setup with [SETUP-AGENT.md](../SETUP-AGENT.md) | Claude Code is the tested path for v0.1. Codex and Copilot CLI are not tested yet. |
+| A laptop agent (recommended) | Walks you through setup with [SETUP-AGENT.md](../SETUP-AGENT.md) | Claude Code is the tested path for v0.1 and needs a paid Claude plan. Codex and Copilot CLI are not tested yet. |
 | `claude` CLI (for the push hook) | The privacy scan's model review runs a small model through it | Comes with Claude Code |
 
 The Supabase CLI and Wrangler (for Cloudflare) run through `npx` at pinned versions, so you do not install them yourself.

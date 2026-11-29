@@ -2,12 +2,51 @@
 
 This is the one list of setup steps. [SETUP-AGENT.md](SETUP-AGENT.md) and [SETUP-CHAT.md](SETUP-CHAT.md) are prompts that walk you through this same list.
 
-- **Time:** we measure it on the first recorded run. Until then, plan for an hour.
+- **Time:** plan for an hour.
 - **Where:** Git Bash on Windows, or Terminal on macOS or Linux. Run every command from your `context-hub` folder.
 - **Checks:** every step ends with a check. `./setup.sh doctor` runs all of them at once and names the first thing to fix.
 - **Secrets:** tokens and keys go into hidden prompts or into Supabase. Never into `config`, a chat, a commit or a screenshot.
 
-Steps in other services (GitHub and Supabase screens) are written from their current screens. A step marked *(to verify)* gets checked on the first recorded run.
+GitHub, Supabase and chat app screens were last checked on 2026-11-29, on Windows. Their labels change now and then.
+
+## Video
+
+A silent, captioned walkthrough of these steps: <!-- VIDEO_URL -->link to follow. Its captions use the same step numbers. Waiting time is sped up. Private values appear as placeholders, such as `<you>` and `<project-ref>`. Steps done in a terminal appear as a card with the commands: follow this page for those.
+
+| Time | Part | Shown as |
+|---|---|---|
+| 0:04 | What you are setting up | Screen |
+| 0:29 | Steps 1 to 3: tools, sign-in, `init` | Card |
+| 0:35 | Step 3: the two new repos | Screen |
+| 0:40 | Step 4: Supabase project | Screen, then a card for the command |
+| 1:18 | Step 5: first GitHub token | Screen, then a card for the second token, `tokens`, step 6 and `signin` |
+| 2:07 | Step 7: GitHub OAuth app | Screen, then a card for step 8 |
+| 2:41 | Step 9: approve page and sign-ups | Screen, then a card for `owner` |
+| 3:13 | Step 10: connect Claude | Screen |
+| 4:17 | Step 10: ChatGPT and Gemini | Card |
+| 4:24 | Step 10: close registration | Screen |
+| 4:35 | Steps 11 and 12 | Card |
+| 4:44 | Demo: add a rule from the laptop | Screen |
+| 5:04 | Demo: discuss and save in ChatGPT | Screen |
+| 6:00 | Demo: save from Claude | Screen |
+| 6:37 | Demo: empty the inbox | Screen |
+| 7:13 | Demo: check in Gemini | Screen |
+
+## Values you collect
+
+Some steps give you a value that a later step needs. `<you>` is your GitHub username.
+
+| Value | Where you get it | Where you use it |
+|---|---|---|
+| Project ref, `<project-ref>` | Step 4: the dashboard address, after `/project/` | The step 4 command. It is also part of the addresses in steps 7 and 8 |
+| Two GitHub tokens | Step 5: GitHub shows each one once | Step 5: `./setup.sh tokens` |
+| Approve page, `https://<you>.github.io/hub-approve` | Step 6: `./setup.sh approve-page` prints it | Step 7: **Homepage URL**. Step 9: open it with `/consent` at the end |
+| Callback, `https://<project-ref>.supabase.co/auth/v1/callback` | Step 7: `./setup.sh signin` prints it, with the Homepage URL | Step 7: **Redirect URI** |
+| Client ID and client secret | Step 7: your GitHub OAuth app page | Step 7: paste into the waiting `signin` command |
+| User id | Step 9: the approve page shows it | Step 9: `./setup.sh owner` |
+| Connector address, `https://<project-ref>.supabase.co/functions/v1/hub/mcp` | Step 8: `./setup.sh deploy` prints it | Step 10: every chat app |
+
+The approve page address differs if you host it on Cloudflare Pages.
 
 ## 1. Install the tools
 
@@ -17,13 +56,17 @@ You need a GitHub account. If you do not have one, create it at <https://github.
 
 **Check:** `git --version`, `gh --version`, `node --version` and `python3 --version` (or `python --version`) all print a version.
 
+*Video: card at 0:29.*
+
 ## 2. Get context-hub and sign in to GitHub
 
 ```bash
-gh auth login
+gh auth login --scopes workflow
 gh repo clone anupam0309/context-hub
 cd context-hub
 ```
+
+The `workflow` scope lets setup push the workflow files in your hub.
 
 Pick the folder where you keep projects first. `setup.sh` puts your hub and inbox clones next to `context-hub`.
 
@@ -36,6 +79,8 @@ git config --global user.email "ID+username@users.noreply.github.com"
 
 **Check:** `gh auth status` says you are logged in, and `git config --global user.email` prints your address.
 
+*Video: card at 0:29.*
+
 ## 3. Create your hub and inbox
 
 ```bash
@@ -46,6 +91,8 @@ This copies `config.example` to `config` and fills in your GitHub username. It c
 
 **Check:** `./setup.sh doctor` shows step 3 as PASS.
 
+*Video: the command is on the card at 0:29, the result at 0:35.*
+
 ## 4. Create a Supabase project
 
 Supabase runs the connector and its sign-in, on the free plan.
@@ -53,8 +100,9 @@ Supabase runs the connector and its sign-in, on the free plan.
 <!-- screenshot: step-4 supabase sign-up, new project form, project URL -->
 
 1. Sign up at <https://supabase.com/dashboard/sign-up>. Signing up with GitHub is fine.
-2. Click **New project**. Name it `hub`, choose a strong database password (keep it in your password manager; setup does not need it), pick the region nearest you, and keep the **Free** plan. Click **Create new project** and wait until it is ready.
-3. Copy the project ref: the 20 letters and digits after `/project/` in the dashboard address.
+2. A new account first asks you to create an **organization**. Keep the **Free** plan.
+3. Click **New project**. Name it `hub` and choose a strong database password. Keep it in your password manager; setup does not need it. If your browser offers to save it, that is your choice. Pick the region nearest you, because **Auto** can choose a far one. Click **Create new project** and wait until it is ready.
+4. Copy the project ref: the 20 letters and digits after `/project/` in the dashboard address.
 
 ```bash
 ./setup.sh supabase <your-project-ref>
@@ -63,6 +111,8 @@ Supabase runs the connector and its sign-in, on the free plan.
 The first time, the command asks you to press Enter, then opens a browser to sign the Supabase CLI in. Copy the verification code the page shows, type it into the terminal and press Enter. This needs your own terminal window: a coding agent's shell cannot answer the prompts. Setup then reads the project's publishable key, which is public by design, and writes both into `config`.
 
 **Check:** `./setup.sh doctor` shows step 4 as PASS.
+
+*Video: 0:40. The video leaves the region on Auto.*
 
 ## 5. Make two GitHub tokens
 
@@ -88,6 +138,8 @@ It asks for both tokens in hidden prompts, checks that each reaches only its own
 
 **Check:** `./setup.sh doctor` shows step 5 as PASS.
 
+*Video: the first token at 1:18. The second token and the command are on the card at 1:59.*
+
 ## 6. Publish the approve page
 
 When a chat app connects, you approve it on a small page you own.
@@ -102,6 +154,8 @@ GitHub Pages cannot send security headers, so the page blocks framing itself. Fo
 
 **Check:** after a minute or two, `./setup.sh doctor` shows step 6 as PASS, and the address it prints opens a page titled "Hub access".
 
+*Video: card at 1:59.*
+
 ## 7. Turn on GitHub sign-in
 
 The approve page signs you in with GitHub, through an OAuth app you create.
@@ -109,13 +163,15 @@ The approve page signs you in with GitHub, through an OAuth app you create.
 <!-- screenshot: step-7 new OAuth app form, client secret -->
 
 1. Run `./setup.sh signin`. It prints two addresses and waits.
-2. On GitHub: **Settings**, **Developer settings**, **OAuth Apps**, **New OAuth App**. Name it `My hub`, paste the **Homepage URL** and **Authorization callback URL** that setup printed, and click **Register application**.
+2. On GitHub: **Settings**, **Developer settings**, **OAuth Apps**, **New OAuth App**. Name it `My hub`, paste the two addresses that setup printed into **Homepage URL** and **Redirect URI** (older screens call it **Authorization callback URL**), and click **Register application**.
 3. Click **Generate a new client secret**.
 4. Back in the terminal, paste the **Client ID**, then the **client secret** (hidden).
 
 Setup then pushes the sign-in settings to Supabase: GitHub as the only sign-in, the approve page as the only redirect, and the OAuth server on. Sign-ups stay on until step 9.
 
 **Check:** the command ends with "GitHub sign-in is on".
+
+*Video: 2:07.*
 
 ## 8. Deploy the connector
 
@@ -127,32 +183,38 @@ This runs the connector's tests, deploys it to your Supabase project, and sets t
 
 **Check:** `./setup.sh doctor` shows step 8 as PASS twice: the connector answers, and it refuses a call without sign-in.
 
+*Video: card at 2:34.*
+
 ## 9. Make it answer only to you
 
-1. Open the approve page address with `/consent` at the end. Click **Sign in with GitHub** and authorize your app. The page shows your user id.
+1. Open the approve page address with `/consent` at the end. Click **Sign in with GitHub** and authorize your app. The page shows **Your user id**. The video shows an older layout, where it sits on a **Client ID** line.
 2. Run `./setup.sh owner <your-user-id>`.
-3. In Supabase: **Authentication**, **Sign In / Providers**, turn off **Allow new users to sign up**, and **Save**. *(to verify)*
+3. In Supabase: **Authentication**, **Sign In / Providers**, turn off **Allow new users to sign up**, and **Save**.
 
 <!-- screenshot: step-9 approve page with user id, sign-ups switch -->
 
 **Check:** `./setup.sh doctor` shows step 9 as PASS.
 
+*Video: 2:41.*
+
 ## 10. Connect your chat apps
 
 Do this once per app: Claude, ChatGPT or Gemini on the web. Your connector address is your Supabase address followed by `/functions/v1/hub/mcp`; `./setup.sh deploy` printed it.
 
-1. In Supabase: **Authentication**, **OAuth Server**, turn on **dynamic registration**. *(to verify)*
-2. In the chat app, add a custom connector with your connector address and click connect. *(to verify for each app)*
-   - Claude: **Settings**, **Connectors**, **Add custom connector**.
-   - ChatGPT: **Settings**, **Apps and connectors**, then create a connector. Some plans need developer mode turned on first.
-   - Gemini: add it from the connectors or extensions settings, where your plan offers custom connectors.
+1. In Supabase: **Authentication**, **OAuth Server**, turn on **Allow Dynamic OAuth Apps**, confirm, and **Save**.
+2. In the chat app, add a custom connector named `hub` with your connector address, accept the app's risk notice, and connect. Keep the default sign-in settings.
+   - Claude: **Plugins**, **Add**, **Add custom connector**.
+   - ChatGPT: **Plugins**, **Add**, **Add custom MCP server**. Some plans may need developer mode turned on first.
+   - Gemini: **Customize**, **Connectors**, **Custom**.
 3. The approve page opens. Sign in, check that the app name and the "Sends you back to" address belong to that app, and click **Approve**. The app should now list four tools: `hub_index`, `hub_read`, `hub_search` and `hub_save`.
-4. In Supabase, turn **dynamic registration** off again.
+4. In Supabase, turn **Allow Dynamic OAuth Apps** off again, and **Save**.
 5. In Supabase: **Authentication**, **OAuth Apps**. Delete older copies of the app you just connected, and any entry you do not recognise.
 
 <!-- screenshot: step-10 connector form per app, approve page, tools list -->
 
-**Check:** ask the chat app "search my hub for welcome". It finds the Getting started page.
+**Check:** ask the chat app "search my hub for welcome". It finds the Getting started page. In ChatGPT and Gemini, type `@hub` first to call your connector. Allow the tool when the app asks.
+
+*Video: registration on and Claude at 3:13, ChatGPT and Gemini on the card at 4:17, registration off at 4:24.*
 
 ## 11. Install the agent kit
 
@@ -166,6 +228,8 @@ Claude Code reads the command guard from `settings.json` in its profile folder (
 
 **Check:** `./setup.sh doctor` shows step 11 as PASS.
 
+*Video: card at 4:35.*
+
 ## 12. Final check
 
 ```bash
@@ -173,5 +237,7 @@ Claude Code reads the command guard from `settings.json` in its profile folder (
 ```
 
 Every line should say PASS. Then, from your laptop agent, ask "what's in my hub?", and from a chat app, ask it to save a note to your hub. The note lands in `hub-inbox`. Ask a laptop agent to "tidy the hub inbox" to file it.
+
+*Video: card at 4:35, then the whole loop from 4:44.*
 
 Something failed? See [docs/troubleshooting.md](docs/troubleshooting.md), or open an issue with the "Setup failed at step N" template.

@@ -296,7 +296,7 @@ cmd_signin() {
   require_config SUPABASE_PROJECT_REF APPROVE_URL
   say "Create a GitHub OAuth app (SETUP.md step 7) with:"
   say "  Homepage URL:               $(cfg_get APPROVE_URL)"
-  say "  Authorization callback URL: $(supabase_url)/auth/v1/callback"
+  say "  Redirect URI (callback):    $(supabase_url)/auth/v1/callback"
   if [ "${DRY}" = 1 ]; then
     say "would ask for the app's client ID and secret, then push the sign-in settings with sign-ups on"
     return
