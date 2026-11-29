@@ -198,8 +198,8 @@ for cdir in "${CLAUDE_DIRS[@]}"; do
   link "${ROOT}/hooks/bash-guard.py" "${cdir}/hooks/bash-guard.py"
 done
 
-# 6. settings.json holds account state: a missing one is created with the command guard, an existing one
-#    is checked, never edited (see claude/settings.example.json)
+# 6. settings.json holds account state: a missing one is created with the command guard and with commit
+#    and PR attribution hidden; an existing one is checked, never edited (see claude/settings.example.json)
 for cdir in "${CLAUDE_DIRS[@]}"; do
   python3 -I "${ROOT}/scripts/json_checks.py" settings "${cdir}/settings.json" "${cdir}/hooks/bash-guard.py" "${MODE}" \
     || DRIFT=1

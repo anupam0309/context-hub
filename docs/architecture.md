@@ -56,6 +56,8 @@ Sign-in uses Supabase Auth's OAuth 2.1 server with GitHub as the only provider. 
 | Gemini CLI | `~/.gemini/GEMINI.md` | `~/.agents/skills` | Not tested yet |
 | Antigravity | `~/.gemini/GEMINI.md` | `~/.gemini/config/skills` | Not tested yet |
 
+When the installer creates Claude Code's `settings.json`, it also sets `attribution` there, so commits and pull requests get no Claude Code lines. An existing `settings.json` is only checked, never edited.
+
 ## Settings
 
 Every personal value lives in one file, `config`, made from `config.example`: your GitHub username, repo names, Supabase project, time zone and approve page address. `connector/scripts/settings.mjs` turns it into the connector's settings and Supabase's `config.toml`. Secrets never go in `config`: the two tokens and your user id are Supabase function secrets.
