@@ -121,6 +121,26 @@ if [ "${MODE}" = "prune" ]; then
   exit 0
 fi
 
+# 0. Links. Git Bash on Windows copies files on `ln -s` unless native links are asked for, and Windows
+#    allows those only with Developer Mode or as administrator. Check before any file is moved.
+case "$(uname -s)" in
+  MINGW* | MSYS*) export MSYS="${MSYS:+${MSYS} }winsymlinks:nativestrict" ;;
+esac
+can_link() {
+  local tmp ok=1
+  # Inside HOME, where the links will live: another drive may allow what this one does not.
+  tmp="$(mktemp -d "${HOME_DIR}/.link-check.XXXXXX")" || return 1
+  : > "${tmp}/target"
+  if ln -s "${tmp}/target" "${tmp}/link" 2>/dev/null && [ -L "${tmp}/link" ]; then ok=0; fi
+  rm -rf "${tmp}"
+  return "${ok}"
+}
+if [ "${MODE}" = "apply" ] && ! can_link; then
+  printf 'ERROR  cannot create links. Nothing was changed.\n' >&2
+  printf '       On Windows, turn on Developer Mode (search "Developer settings" in Start), then run this again.\n' >&2
+  exit 1
+fi
+
 # 1. Rules
 for cdir in "${CLAUDE_DIRS[@]}"; do
   write_file "${cdir}/CLAUDE.md" "@${ROOT}/AGENTS.md"
@@ -178,24 +198,12 @@ for cdir in "${CLAUDE_DIRS[@]}"; do
   link "${ROOT}/hooks/bash-guard.py" "${cdir}/hooks/bash-guard.py"
 done
 
-# 6. settings.json holds account state, so it is checked, never edited (see claude/settings.example.json)
-check_settings() {
-  local cdir="$1" settings="$1/settings.json"
-  if ! command -v jq >/dev/null 2>&1 || [ ! -f "${settings}" ]; then
-    DRIFT=1
-    say "DRIFT    ${settings} not verified (needs jq and the file)"
-    return
-  fi
-  if jq -e --arg h "${cdir}/hooks/bash-guard.py" \
-    '[.hooks.PreToolUse[]? | select((.matcher // "") | test("Bash")) | .hooks[]? | (.command // "")] | any(contains($h))' \
-    "${settings}" >/dev/null 2>&1; then
-    say "ok       ${settings} registers bash-guard"
-  else
-    DRIFT=1
-    say "DRIFT    ${settings} does not register ${cdir}/hooks/bash-guard.py"
-  fi
-}
-for cdir in "${CLAUDE_DIRS[@]}"; do check_settings "${cdir}"; done
+# 6. settings.json holds account state: a missing one is created with the command guard, an existing one
+#    is checked, never edited (see claude/settings.example.json)
+for cdir in "${CLAUDE_DIRS[@]}"; do
+  python3 -I "${ROOT}/scripts/json_checks.py" settings "${cdir}/settings.json" "${cdir}/hooks/bash-guard.py" "${MODE}" \
+    || DRIFT=1
+done
 
 # 6b. The same guard in Codex, Copilot (CLI) and Antigravity (app, CLI and IDE), each told its hook format
 #     by one argument. Hook files: Codex ~/.codex/hooks.json, Copilot ~/.copilot/hooks/*.json, Antigravity
@@ -210,8 +218,7 @@ ours_copy() {
   local src="$1" dst="$2"
   [ ! -e "${dst}" ] && return 0
   [ -L "${dst}" ] && [ "$(readlink "${dst}")" = "${src}" ] && return 0
-  [ ! -L "${dst}" ] && command -v jq >/dev/null 2>&1 \
-    && jq -e 'keys == ["context-hub-guard"]' "${dst}" >/dev/null 2>&1
+  [ ! -L "${dst}" ] && python3 -I "${ROOT}/scripts/json_checks.py" only-key "${dst}" context-hub-guard
 }
 hook_file() {
   local src="$1" dst="$2" tool="$3" how="${4:-link}" want
@@ -233,10 +240,6 @@ hook_file() {
     if [ -e "${dst}" ] || [ -L "${dst}" ]; then backup "${dst}"; fi
     printf '%s\n' "${want}" > "${dst}"
     say "wrote    ${dst}"
-  elif [ "${how}" = "write" ] && ! command -v jq >/dev/null 2>&1; then
-    # Without jq a stale copy of ours and a file with other hooks look the same.
-    DRIFT=1
-    say "DRIFT    ${dst} differs from the generated copy; not verified (needs jq)"
   elif grep -qF "bash-guard.py ${tool}" "${dst}"; then
     say "ok       ${dst} registers bash-guard (${tool})"
   else
