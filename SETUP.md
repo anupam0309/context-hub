@@ -60,7 +60,7 @@ Supabase runs the connector and its sign-in, on the free plan.
 ./setup.sh supabase <your-project-ref>
 ```
 
-The first time, a browser opens to sign the Supabase CLI in. Setup then reads the project's publishable key, which is public by design, and writes both into `config`.
+The first time, the command asks you to press Enter, then opens a browser to sign the Supabase CLI in. Copy the verification code the page shows, type it into the terminal and press Enter. This needs your own terminal window: a coding agent's shell cannot answer the prompts. Setup then reads the project's publishable key, which is public by design, and writes both into `config`.
 
 **Check:** `./setup.sh doctor` shows step 4 as PASS.
 
