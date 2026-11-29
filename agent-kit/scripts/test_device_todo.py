@@ -52,6 +52,13 @@ class DeviceTodo(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("DEVICE", out)
 
+    def test_no_steps_needs_no_device_name(self):
+        with open(self.todo, "w") as handle:
+            handle.write("Devices:\n\n| ID | Added | Step | Done on |\n|---|---|---|---|\n")
+        code, out = self.run_report()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("DEVICE", out)
+
     def test_done_on_every_device_deletes_the_row(self):
         self.be("windows")
         with redirect_stdout(io.StringIO()):

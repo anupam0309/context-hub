@@ -16,6 +16,7 @@ Run `./setup.sh doctor` first. Fix the first FAIL it lists, then run it again.
 | Step 10: the app connects but lists no tools, or says 403 | `OWNER_USER_ID` is missing or not your id | Repeat step 9 |
 | Step 10: "registration is disabled" in the app | Dynamic registration is off | Turn it on while connecting, then off again |
 | Step 11: "cannot create links" on Windows | Developer Mode is off | Turn it on ([prerequisites](prerequisites.md#windows-notes)), then run `./setup.sh agent-kit` again |
+| Step 11: "settings.json does not register" the guard | You already had a `settings.json` | Add the entry the check prints (your laptop agent can merge it), then run the doctor again |
 | A chat app stops working after a week | The free Supabase project paused | Restore it from the Supabase dashboard; check the hub's keep-alive workflow ran |
 | `git push` to your hub stops with privacy findings | The privacy gate found a term or a candidate | Follow the `privacy-scan` skill: replace, remove or allow each one |
 | The push hook says gitleaks or the claude CLI is missing | A push hook tool is not installed | Install it ([prerequisites](prerequisites.md)) |

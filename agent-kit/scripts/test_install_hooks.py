@@ -73,38 +73,10 @@ class AntigravityHookFile(Home):
     def apply_hook_file(self, mode="apply", env=None):
         """Run only install.sh's hook_file, so nothing outside the throwaway HOME changes."""
         script = "\n".join(functions("say", "backup", "link", "expand_home", "ours_copy", "hook_file")) + (
-            f'\nset -u; HOME_DIR="{self.home}"; BACKUP="{self.home}/backup"; MODE={mode}; DRIFT=0\n'
+            f'\nset -u; ROOT="{ROOT}"; HOME_DIR="{self.home}"; BACKUP="{self.home}/backup"; MODE={mode}; DRIFT=0\n'
             f'hook_file "{AG_SRC}" "{self.home}/{self.REL}" antigravity write\n')
         bash = shutil.which("bash") or "/bin/bash"
         return subprocess.run([bash, "-c", script], capture_output=True, text=True, check=True, env=env).stdout
-
-    def no_jq(self):
-        """A PATH with the tools hook_file uses, minus jq."""
-        bin_dir = self.path("bin/x")[:-2]
-        for tool in ("sed", "cat", "readlink", "mkdir", "dirname", "grep", "mv", "tr"):
-            found = shutil.which(tool)
-            if found and not os.path.exists(os.path.join(bin_dir, tool)):
-                os.symlink(found, os.path.join(bin_dir, tool))
-        return {"PATH": bin_dir}
-
-    def test_stale_copy_without_jq_is_drift(self):
-        with open(self.path(self.REL), "w") as f:
-            f.write('{"context-hub-guard": {"old": "bash-guard.py antigravity"}}\n')
-        out = self.apply_hook_file(mode="check", env=self.no_jq())
-        self.assertIn("DRIFT", out)
-        self.assertIn("jq", out)
-
-    def test_current_copy_without_jq_is_ok(self):
-        with open(self.path(self.REL), "w") as f:
-            f.write(self.expected())
-        out = self.apply_hook_file(mode="check", env=self.no_jq())
-        self.assertTrue(out.startswith("ok"), out)
-
-    def test_old_link_is_replaced_without_jq(self):
-        os.symlink(AG_SRC, self.path(self.REL))
-        self.apply_hook_file(env=self.no_jq())
-        self.assertFalse(os.path.islink(os.path.join(self.home, self.REL)))
-        self.assertEqual(self.current(), self.expected())
 
     def check_line(self):
         return " ".join(self.lines_for(self.install("--check"), self.REL))

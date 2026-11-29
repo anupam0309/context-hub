@@ -47,6 +47,9 @@ def device_name():
 
 def report(check, today):
     lines, devices = read()
+    if not any(map(parse, lines)):
+        print("ok       no device steps")
+        return 0
     me = device_name()
     pending = 0
     if me not in devices:
