@@ -8,7 +8,7 @@ This is the one list of setup steps. [SETUP-AGENT.md](SETUP-AGENT.md) and [SETUP
 - **Checks:** every step ends with a check. `./setup.sh doctor` runs all of them at once and names the first thing to fix.
 - **Secrets:** tokens and keys go into hidden prompts or into Supabase. Never into `config`, a chat, a commit or a screenshot.
 
-GitHub, Supabase and chat app screens were last checked on 2026-11-29, on Windows. Their labels change now and then.
+GitHub, Supabase and chat app screens were last checked on 2026-11-29. Their labels change now and then.
 
 ## Video
 

@@ -75,9 +75,8 @@ v0.1 is tested end to end on one path first. Other tools are listed once a run p
 
 | | Status | Last checked |
 |---|---|---|
-| Windows (Git Bash) + Claude Code + GitHub Pages | Tested end to end. Claude Code needs a paid plan | 2026-11-29 |
+| Laptop setup with Claude Code + GitHub Pages | Tested end to end. Claude Code needs a paid plan | 2026-11-29 |
 | Claude, ChatGPT and Gemini on the web (free plans) | Connected and read the hub. Claude and ChatGPT also saved to the inbox | 2026-11-29 |
-| macOS, Linux | Not tested yet | |
 | Codex, Copilot CLI, Gemini CLI, Antigravity | Not tested yet | |
 | Cloudflare Pages for the approve page | Not tested yet | |
 
