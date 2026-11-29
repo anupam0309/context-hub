@@ -70,13 +70,13 @@ class AntigravityHookFile(Home):
         with open(os.path.join(self.home, self.REL)) as f:
             return f.read()
 
-    def apply_hook_file(self, mode="apply", env=None):
+    def apply_hook_file(self, mode="apply"):
         """Run only install.sh's hook_file, so nothing outside the throwaway HOME changes."""
         script = "\n".join(functions("say", "backup", "link", "expand_home", "ours_copy", "hook_file")) + (
             f'\nset -u; ROOT="{ROOT}"; HOME_DIR="{self.home}"; BACKUP="{self.home}/backup"; MODE={mode}; DRIFT=0\n'
             f'hook_file "{AG_SRC}" "{self.home}/{self.REL}" antigravity write\n')
         bash = shutil.which("bash") or "/bin/bash"
-        return subprocess.run([bash, "-c", script], capture_output=True, text=True, check=True, env=env).stdout
+        return subprocess.run([bash, "-c", script], capture_output=True, text=True, check=True).stdout
 
     def check_line(self):
         return " ".join(self.lines_for(self.install("--check"), self.REL))

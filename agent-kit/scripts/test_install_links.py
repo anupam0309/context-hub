@@ -28,6 +28,21 @@ def find_bash():
     raise unittest.SkipTest("Git Bash not found")
 
 
+def can_symlink():
+    """False on a Windows machine without Developer Mode or administrator rights."""
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            os.symlink(os.path.join(tmp, "target"), os.path.join(tmp, "link"))
+        except (OSError, NotImplementedError):
+            return False
+    return True
+
+
+# Variables that would point the installer at a real file outside the throwaway home.
+LEAKY = ("BASH_ENV", "MSYS", "PRIVACY_SCAN_", "CONTEXT_HUB_")
+needs_symlinks = unittest.skipUnless(can_symlink(), "this machine cannot create symlinks")
+
+
 class FreshInstall(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -48,13 +63,14 @@ class FreshInstall(unittest.TestCase):
 
     def install(self, *args, **extra):
         # HOME is what bash reads; USERPROFILE is what Python reads on Windows.
-        env = dict(os.environ, HOME=self.home, USERPROFILE=self.home, **extra)
+        env = {key: value for key, value in os.environ.items() if not key.upper().startswith(LEAKY)}
+        env.update(HOME=self.home, USERPROFILE=self.home, **extra)
         env["PATH"] = self.bin + os.pathsep + env["PATH"]
-        env.pop("MSYS", None)
         script = os.path.join(self.kit, "install.sh").replace(os.sep, "/")
         return subprocess.run([find_bash(), script, *args], env=env, capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
 
+    @needs_symlinks
     def test_apply_makes_real_links_and_check_agrees(self):
         applied = self.install()
         self.assertEqual(applied.returncode, 0, applied.stdout + applied.stderr)
@@ -66,6 +82,7 @@ class FreshInstall(unittest.TestCase):
     def settings(self):
         return os.path.join(self.home, ".claude", "settings.json")
 
+    @needs_symlinks
     def test_check_is_clean_right_after_a_first_install(self):
         self.install()
         checked = self.install("--check")
@@ -75,6 +92,7 @@ class FreshInstall(unittest.TestCase):
         self.assertEqual(hooks[0]["matcher"], "Bash")
         self.assertIn("bash-guard.py", hooks[0]["hooks"][0]["command"])
 
+    @needs_symlinks
     def test_existing_settings_are_not_edited_and_the_printed_entry_fixes_the_check(self):
         os.makedirs(os.path.dirname(self.settings()))
         with open(self.settings(), "w", encoding="utf-8") as handle:
@@ -91,13 +109,21 @@ class FreshInstall(unittest.TestCase):
         self.assertEqual(again.returncode, 0, again.stdout)
 
     def test_apply_stops_before_changing_anything_when_links_fail(self):
+        self.assert_stops_untouched("ln() { return 1; }\n")
+
+    def test_apply_stops_when_only_the_home_folder_cannot_hold_links(self):
+        # A home on a drive without links, while the temp folder is on one that has them.
+        self.assert_stops_untouched(
+            'ln() { case "${@: -1}" in "${HOME}"/*) return 1 ;; esac; command ln "$@"; }\n')
+
+    def assert_stops_untouched(self, fake_ln):
         rules = os.path.join(self.home, ".claude", "CLAUDE.md")
         os.makedirs(os.path.dirname(rules))
         with open(rules, "w", encoding="utf-8") as handle:
             handle.write("my own rules\n")
         no_links = os.path.join(self.home, "..", "no-links.sh")
         with open(no_links, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write("ln() { return 1; }\n")
+            handle.write(fake_ln)
         result = self.install(BASH_ENV=os.path.abspath(no_links).replace(os.sep, "/"))
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn("Nothing was changed", result.stderr)

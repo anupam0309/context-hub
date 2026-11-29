@@ -128,7 +128,8 @@ case "$(uname -s)" in
 esac
 can_link() {
   local tmp ok=1
-  tmp="$(mktemp -d)" || return 1
+  # Inside HOME, where the links will live: another drive may allow what this one does not.
+  tmp="$(mktemp -d "${HOME_DIR}/.link-check.XXXXXX")" || return 1
   : > "${tmp}/target"
   if ln -s "${tmp}/target" "${tmp}/link" 2>/dev/null && [ -L "${tmp}/link" ]; then ok=0; fi
   rm -rf "${tmp}"

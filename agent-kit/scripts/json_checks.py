@@ -20,6 +20,7 @@ def normal(path):
     """One spelling for a path: forward slashes, and Git Bash's /c/... written as c:/..."""
     path = path.replace("\\", "/")
     path = re.sub(r"(?<![\w:./-])/([A-Za-z])/", r"\1:/", path)
+    path = re.sub(r"(?<![\w./-])([A-Za-z]):/", lambda drive: drive.group(1).lower() + ":/", path)
     return path.lower() if os.name == "nt" else path
 
 

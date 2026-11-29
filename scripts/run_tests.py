@@ -1,7 +1,9 @@
 """Run every Python test file in the kit, each in its own process, as CI does.
 
   python3 -I scripts/run_tests.py            all tests
-  python3 -I scripts/run_tests.py --portable skip the agent kit's install tests (they need symlinks)
+  python3 -I scripts/run_tests.py --portable skip the agent kit's POSIX-only install tests
+
+test_install_links.py always runs: it skips its link tests by itself where symlinks cannot be made.
 """
 import pathlib
 import subprocess
