@@ -27,7 +27,14 @@ cd context-hub
 
 Pick the folder where you keep projects first. `setup.sh` puts your hub and inbox clones next to `context-hub`.
 
-**Check:** `gh auth status` says you are logged in.
+Git also needs a name and an email for your commits. If you have never set them, do it now. GitHub's private address works, so your real email stays out of your commits: find it on GitHub under **Settings**, **Emails**.
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "ID+username@users.noreply.github.com"
+```
+
+**Check:** `gh auth status` says you are logged in, and `git config --global user.email` prints your address.
 
 ## 3. Create your hub and inbox
 

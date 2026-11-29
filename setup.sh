@@ -147,6 +147,13 @@ make_repo() {  # make_repo NAME TEMPLATE_DIR DESCRIPTION
 cmd_init() {
   need git gh node npm
   gh auth status >/dev/null 2>&1 || die "gh is not signed in. Run: gh auth login"
+  # Checked before anything is created: a commit that fails later would leave an empty hub behind.
+  # Asked from /, so a name set only in this clone does not count.
+  if [ "${DRY}" = 0 ] && ! { git -C / var GIT_AUTHOR_IDENT && git -C / var GIT_COMMITTER_IDENT; } >/dev/null 2>&1; then
+    die "Git does not know your name and email yet. Nothing was changed. Set them, then run this again:
+  git config --global user.name \"Your Name\"
+  git config --global user.email \"$(gh api user --jq .id)+$(gh api user --jq .login)@users.noreply.github.com\""
+  fi
   if [ ! -f "${CONFIG}" ]; then
     run cp "${ROOT}/config.example" "${CONFIG}"
   fi

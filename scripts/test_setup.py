@@ -66,6 +66,30 @@ class DryRun(unittest.TestCase):
         self.assertIn("functions deploy hub --no-verify-jwt --use-api --project-ref abcdefghijklmnopqrst", out)
         self.assertIn("gh variable set SUPABASE_URL --body https://abcdefghijklmnopqrst.supabase.co", out)
 
+    def test_init_stops_before_creating_anything_without_a_git_identity(self):
+        # A real run, not a dry one, on a machine where Git knows no name or email.
+        calls = os.path.join(self.tmp, "gh-calls.log")
+        with open(os.path.join(self.bin, "gh"), "w", newline="\n") as f:
+            f.write(FAKE_GH.replace("\n", f'\necho "$*" >> "{calls.replace(os.sep, "/")}"\n', 1))
+        gitconfig = os.path.join(self.tmp, "gitconfig")
+        with open(gitconfig, "w", newline="\n") as f:
+            f.write("[user]\n\tuseConfigOnly = true\n")
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "EMAIL"))}
+        env.update(CONTEXT_HUB_CONFIG=self.config, HOME=self.tmp, GIT_CONFIG_GLOBAL=gitconfig,
+                   GIT_CONFIG_NOSYSTEM="1", PATH=self.bin + os.pathsep + os.environ["PATH"])
+        with open(self.config) as f:
+            before = f.read()
+        result = subprocess.run([BASH, SETUP, "init"], env=env, capture_output=True, text=True)
+        out = result.stdout + result.stderr
+        self.assertNotEqual(result.returncode, 0, out)
+        self.assertIn('git config --global user.name "Your Name"', out)
+        self.assertIn("git config --global user.email", out)
+        with open(calls) as f:
+            made = f.read()
+        self.assertNotIn("repo create", made, out)
+        with open(self.config) as f:
+            self.assertEqual(f.read(), before)
+
     def test_owner_rejects_a_bad_id(self):
         code, out = self.setup("owner", "not-an-id")
         self.assertNotEqual(code, 0)

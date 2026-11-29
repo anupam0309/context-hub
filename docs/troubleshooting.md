@@ -6,6 +6,7 @@ Run `./setup.sh doctor` first. Fix the first FAIL it lists, then run it again.
 |---|---|---|
 | `command not found` for `gh`, `node` or `python3` on Windows | The terminal opened before the install | Close and reopen Git Bash |
 | `python3` fails, `python` works | Windows Store alias | Fine for `setup.sh`. For the hooks, see [prerequisites](prerequisites.md#windows-notes) |
+| Step 3: "Git does not know your name and email yet" | Git has never been set up on this machine | Run the two commands it prints ([step 2](../SETUP.md#2-get-context-hub-and-sign-in-to-github)), then `./setup.sh init` again |
 | Step 3: `gh repo create` fails | `gh` signed in to another account, or the name is taken | `gh auth status`; change `HUB_REPO` or `INBOX_REPO` in `config` |
 | Step 4: the CLI asks you to log in again | Its login expired | `npx supabase@2.107.0 login` |
 | Step 4: "Could not read the publishable key" | The CLI's output changed | Paste the key from Supabase, Project Settings, API Keys, when setup asks |
