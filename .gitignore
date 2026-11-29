@@ -4,3 +4,5 @@
 __pycache__/
 *.pyc
 node_modules/
+# The Supabase CLI notes the linked project in the folder it runs from
+**/supabase/.temp/
