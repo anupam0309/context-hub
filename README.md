@@ -100,7 +100,7 @@ MCP is the open standard chat apps use to call outside tools. This server offers
 Yes. Your hub and inbox are private repos. The connector runs in your own Supabase project and answers only to your account. Each GitHub token reaches one repo.
 
 **What does it cost?**
-Nothing, on the free plans of GitHub, Supabase and GitHub Pages. A chat app may need a paid plan to add custom connectors.
+Nothing, on the free plans of GitHub, Supabase and GitHub Pages. The chat apps' free plans can add custom connectors. The laptop agent that walks you through setup (Claude Code, Codex or Antigravity) needs a paid plan.
 
 **Do I need to be a developer?**
 It helps. A laptop agent can walk you through every step, and the chat-app path works with more hand-holding.

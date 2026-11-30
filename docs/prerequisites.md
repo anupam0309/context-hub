@@ -8,7 +8,7 @@ Collect these before [SETUP.md](../SETUP.md) step 1. `./setup.sh doctor` checks 
 |---|---|---|
 | GitHub account | Holds your private hub and inbox repos, and the approve page | Free. Create one at <https://github.com/signup> if needed. |
 | Supabase account | Runs the connector and its sign-in | Free plan, no card. Step 4 walks through sign-up. |
-| A chat app that allows custom connectors | Claude, ChatGPT or Gemini on the web, reaching your hub | Custom connectors depend on your plan in each app. Check the app's own help pages. |
+| A chat app that allows custom connectors | Claude, ChatGPT or Gemini on the web, reaching your hub | Free plans can add custom connectors. |
 | Cloudflare account (optional) | Only if you host the approve page on Cloudflare Pages | GitHub Pages is the default and needs no extra account. |
 
 ## Tools
