@@ -27,5 +27,24 @@ class Registers(unittest.TestCase):
             self.assertFalse(json_checks.registers(broken, GUARD), broken)
 
 
+class HidesAttribution(unittest.TestCase):
+    """Only the form every Claude Code version reads counts: empty commit and pr texts, sessionUrl false."""
+
+    def test_the_entry_we_write_hides_it(self):
+        self.assertTrue(json_checks.hides_attribution(json_checks.entry(GUARD)))
+        self.assertTrue(json_checks.hides_attribution({"attribution": {"commit": "", "pr": "", "sessionUrl": False}}))
+
+    def test_unset_partial_custom_or_version_bound_forms_do_not(self):
+        hidden = {"commit": "", "pr": "", "sessionUrl": False}
+        for data in ({}, [], {"attribution": True}, {"attribution": None}, {"attribution": {}},
+                     {"attribution": False},  # older versions reject it and skip the whole file
+                     {"attribution": {"commit": "", "pr": ""}},  # the session link stays on
+                     {"attribution": dict(hidden, sessionUrl=0)},
+                     {"attribution": dict(hidden, commit="Co-Authored-By: x <x@y.z>")},
+                     {"attribution": dict(hidden, pr="made by a tool")},
+                     {"includeCoAuthoredBy": False}):
+            self.assertFalse(json_checks.hides_attribution(data), data)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -88,9 +88,15 @@ class FreshInstall(unittest.TestCase):
         checked = self.install("--check")
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
         with open(self.settings(), encoding="utf-8") as handle:
-            hooks = json.load(handle)["hooks"]["PreToolUse"]
+            written = json.load(handle)
+        hooks = written["hooks"]["PreToolUse"]
         self.assertEqual(hooks[0]["matcher"], "Bash")
         self.assertIn("bash-guard.py", hooks[0]["hooks"][0]["command"])
+        # Claude Code commits as the user: no co-author trailer, no PR line, no session link.
+        self.assertEqual(written["attribution"], {"commit": "", "pr": "", "sessionUrl": False})
+
+    def printed_entry(self, stdout):
+        return json.loads(next(line for line in stdout.splitlines() if line.strip().startswith("{")))
 
     @needs_symlinks
     def test_existing_settings_are_not_edited_and_the_printed_entry_fixes_the_check(self):
@@ -102,11 +108,59 @@ class FreshInstall(unittest.TestCase):
             self.assertEqual(handle.read(), '{"theme": "dark"}\n')
         checked = self.install("--check")
         self.assertEqual(checked.returncode, 1, checked.stdout)
-        entry = next(line for line in checked.stdout.splitlines() if line.strip().startswith('{"hooks"'))
+        entry = self.printed_entry(checked.stdout)
+        self.assertEqual(sorted(entry), ["attribution", "hooks"])
         with open(self.settings(), "w", encoding="utf-8") as handle:
-            json.dump(dict(json.loads(entry), theme="dark"), handle)
+            json.dump(dict(entry, theme="dark"), handle)
         again = self.install("--check")
         self.assertEqual(again.returncode, 0, again.stdout)
+
+    @needs_symlinks
+    def test_settings_with_the_guard_but_default_attribution_get_only_the_attribution_entry(self):
+        self.install()
+        with open(self.settings(), encoding="utf-8") as handle:
+            guard_only = json.load(handle)
+        del guard_only["attribution"]
+        with open(self.settings(), "w", encoding="utf-8") as handle:
+            json.dump(guard_only, handle)
+        checked = self.install("--check")
+        self.assertEqual(checked.returncode, 1, checked.stdout)
+        self.assertIn("attribution", checked.stdout)
+        entry = self.printed_entry(checked.stdout)
+        self.assertEqual(list(entry), ["attribution"])
+        with open(self.settings(), "w", encoding="utf-8") as handle:
+            json.dump(dict(guard_only, **entry), handle)
+        again = self.install("--check")
+        self.assertEqual(again.returncode, 0, again.stdout)
+
+    @needs_symlinks
+    def test_settings_with_attribution_but_no_guard_get_only_the_hooks_entry(self):
+        self.install()
+        with open(self.settings(), encoding="utf-8") as handle:
+            no_guard = json.load(handle)
+        del no_guard["hooks"]
+        with open(self.settings(), "w", encoding="utf-8") as handle:
+            json.dump(no_guard, handle)
+        checked = self.install("--check")
+        self.assertEqual(checked.returncode, 1, checked.stdout)
+        entry = self.printed_entry(checked.stdout)
+        self.assertEqual(list(entry), ["hooks"])
+        with open(self.settings(), "w", encoding="utf-8") as handle:
+            json.dump(dict(no_guard, **entry), handle)
+        again = self.install("--check")
+        self.assertEqual(again.returncode, 0, again.stdout)
+
+    @needs_symlinks
+    def test_an_existing_attribution_value_is_named_for_replacing(self):
+        self.install()
+        with open(self.settings(), encoding="utf-8") as handle:
+            data = json.load(handle)
+        data["attribution"] = {"commit": "Co-Authored-By: someone"}
+        with open(self.settings(), "w", encoding="utf-8") as handle:
+            json.dump(data, handle)
+        checked = self.install("--check")
+        self.assertEqual(checked.returncode, 1, checked.stdout)
+        self.assertIn('replace the "attribution" value', checked.stdout)
 
     def test_apply_stops_before_changing_anything_when_links_fail(self):
         self.assert_stops_untouched("ln() { return 1; }\n")

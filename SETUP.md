@@ -224,7 +224,7 @@ Do this once per app: Claude, ChatGPT or Gemini on the web. Your connector addre
 
 This links the starter rules, the skills (`hub`, `privacy-scan`, `review-adversarially`), two review agents and a command guard into Claude Code, Codex, Copilot, Gemini CLI and Antigravity. It also turns on the shared push hook for your hub and inbox. It shows what would change and asks first. Any file it replaces is backed up under `~/.local/state/context-hub/backup`.
 
-Claude Code reads the command guard from `settings.json` in its profile folder (`~/.claude`). If that file does not exist, the installer creates it. If it exists, the installer leaves it alone. Run `./setup.sh agent-kit` again: its first listing prints the entry to add. Add it yourself, or ask your laptop agent to merge it, then run the check again.
+Claude Code reads two kit settings from `settings.json` in its profile folder (`~/.claude`): the command guard, and `attribution`. The `attribution` entry turns off the co-author line Claude Code adds to commits, the "Generated with" line it adds to pull requests, and the session link, so Claude Code commits as you. The guard still blocks a `git commit` command that carries those lines. If that file does not exist, the installer creates it with both. If it exists, the installer leaves it alone. Run `./setup.sh agent-kit` again: its first listing prints the entry to add. Add it yourself, or ask your laptop agent to merge it, then run the check again.
 
 **Check:** `./setup.sh doctor` shows step 11 as PASS.
 

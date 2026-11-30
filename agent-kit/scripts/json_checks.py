@@ -2,9 +2,9 @@
 """The JSON checks install.sh needs, so the kit needs no tool beyond Python.
 
   python3 -I scripts/json_checks.py settings <settings.json> <bash-guard.py> apply|check
-      Claude Code's settings. A missing file is created (apply only) with the command guard. An existing
-      file is never edited: if it lacks the guard, the entry to add is printed. Exit 1 when the guard is
-      not registered.
+      Claude Code's settings. A missing file is created (apply only) with the command guard and with
+      commit and PR attribution hidden, so Claude Code commits as you. An existing file is never edited:
+      if it lacks either, the entry to add is printed. Exit 1 when either is missing.
   python3 -I scripts/json_checks.py only-key <file.json> <key>
       Exit 0 when the file is a JSON object whose only key is <key>.
 
@@ -24,9 +24,16 @@ def normal(path):
     return path.lower() if os.name == "nt" else path
 
 
+# Claude Code's `attribution` setting (code.claude.com/docs/en/settings-reference#attribution): no co-author
+# trailer, no PR line, no session link. The docs give this form for files that older versions also read.
+# `"attribution": false` needs v2.1.281 or later; older versions reject it and skip the whole file, guard included.
+ATTRIBUTION = {"commit": "", "pr": "", "sessionUrl": False}
+
+
 def entry(guard):
     command = f'python3 -I "{guard}"'
-    return {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": command}]}]}}
+    return {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": command}]}]},
+            "attribution": dict(ATTRIBUTION)}
 
 
 def load(path):
@@ -46,6 +53,14 @@ def registers(data, guard):
     return False
 
 
+def hides_attribution(data):
+    """True when attribution is ATTRIBUTION's form: no commit trailer, no PR line, no session link.
+    `false` does not count: an older Claude Code would skip the file and the guard with it."""
+    value = data.get("attribution") if isinstance(data, dict) else None
+    return (isinstance(value, dict) and value.get("commit") == "" and value.get("pr") == ""
+            and value.get("sessionUrl") is False)
+
+
 def settings(path, guard, mode):
     if not os.path.lexists(path):
         if mode != "apply":
@@ -61,12 +76,23 @@ def settings(path, guard, mode):
     except (OSError, ValueError) as err:
         print(f"DRIFT    {path} cannot be read as JSON ({err})")
         return 1
-    if registers(data, guard):
-        print(f"ok       {path} registers bash-guard")
+    want = entry(guard)
+    missing, problems = {}, []
+    if not registers(data, guard):
+        missing["hooks"] = want["hooks"]
+        problems.append(f"does not register {guard}")
+    if not hides_attribution(data):
+        missing["attribution"] = want["attribution"]
+        problems.append("does not hide commit, PR and session-link attribution")
+    if not missing:
+        print(f"ok       {path} registers bash-guard and hides attribution")
         return 0
-    print(f"DRIFT    {path} does not register {guard}")
-    print("         Add this to it (merge with any \"hooks\" already there), or ask your laptop agent to:")
-    print(f"         {json.dumps(entry(guard))}")
+    print(f"DRIFT    {path} {' and '.join(problems)}")
+    how = "merge with any \"hooks\" already there"
+    if "attribution" in missing and isinstance(data, dict) and "attribution" in data:
+        how += ", and replace the \"attribution\" value it has"
+    print(f"         Add this to it ({how}), or ask your laptop agent to:")
+    print(f"         {json.dumps(missing)}")
     return 1
 
 
