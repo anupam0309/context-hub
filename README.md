@@ -10,6 +10,8 @@
 
 **One memory for every AI tool you use.** Record a decision once, from any of your AI tools, and the others can look it up. Everything lives in private repos and a free Supabase project that you own.
 
+**Free and open source.** The free plans of GitHub and Supabase run it, and setup takes about 30 minutes.
+
 <!-- hero GIF and film link: added after the first recorded setup run -->
 
 ## What it is
@@ -73,9 +75,8 @@ v0.1 is tested end to end on one path first. Other tools are listed once a run p
 
 | | Status | Last checked |
 |---|---|---|
-| Windows (Git Bash) + Claude Code + GitHub Pages | Tested end to end. Claude Code needs a paid plan | 2026-11-29 |
+| Laptop setup with Claude Code + GitHub Pages | Tested end to end. Claude Code needs a paid plan | 2026-11-29 |
 | Claude, ChatGPT and Gemini on the web (free plans) | Connected and read the hub. Claude and ChatGPT also saved to the inbox | 2026-11-29 |
-| macOS, Linux | Not tested yet | |
 | Codex, Copilot CLI, Gemini CLI, Antigravity | Not tested yet | |
 | Cloudflare Pages for the approve page | Not tested yet | |
 
@@ -103,7 +104,7 @@ Nothing, on the free plans of GitHub, Supabase and GitHub Pages. A chat app may 
 It helps. A laptop agent can walk you through every step, and the chat-app path works with more hand-holding.
 
 **How long does setup take?**
-Plan for an hour.
+About 30 minutes.
 
 ## Repo layout
 

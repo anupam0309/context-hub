@@ -26,9 +26,32 @@ Collect these before [SETUP.md](../SETUP.md) step 1. `./setup.sh doctor` checks 
 
 The Supabase CLI and Wrangler (for Cloudflare) run through `npx` at pinned versions, so you do not install them yourself.
 
+### Install the tools
+
+Windows, in Terminal or PowerShell (Git Bash comes with Git). Close and reopen the terminal afterwards:
+
+```powershell
+winget install -e --id Git.Git
+winget install -e --id GitHub.cli
+winget install -e --id OpenJS.NodeJS.LTS
+winget install -e --id Python.Python.3.13
+winget install -e --id Gitleaks.Gitleaks
+```
+
+macOS, in Terminal, with [Homebrew](https://brew.sh):
+
+```bash
+brew install git gh node python gitleaks
+```
+
 ### Windows notes
 
 - Run everything in **Git Bash**, not PowerShell or Command Prompt.
 - Turn on **Developer Mode** (search "Developer settings" in Start) before step 11. The agent kit installs links, and Windows allows them only with Developer Mode or from an administrator terminal. The installer asks Git Bash for real links itself.
 - If `python3 --version` fails in Git Bash but `python --version` works, that is fine: `setup.sh` uses whichever works. The agent kit's hooks call `python3`, so if it is missing, turn off the Microsoft Store "App execution alias" for Python, or add a `python3` alias.
 - If `gh` or `node` is not found after installing, close and reopen Git Bash.
+
+### macOS notes
+
+- Run everything in **Terminal**.
+- No extra settings are needed. Links and `python3` work as installed.

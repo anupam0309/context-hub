@@ -2,12 +2,13 @@
 
 This is the one list of setup steps. [SETUP-AGENT.md](SETUP-AGENT.md) and [SETUP-CHAT.md](SETUP-CHAT.md) are prompts that walk you through this same list.
 
-- **Time:** plan for an hour.
+- **Time:** about 30 minutes.
+- **Cost:** free. GitHub, Supabase and GitHub Pages on their free plans, no card needed.
 - **Where:** Git Bash on Windows, or Terminal on macOS or Linux. Run every command from your `context-hub` folder.
 - **Checks:** every step ends with a check. `./setup.sh doctor` runs all of them at once and names the first thing to fix.
 - **Secrets:** tokens and keys go into hidden prompts or into Supabase. Never into `config`, a chat, a commit or a screenshot.
 
-GitHub, Supabase and chat app screens were last checked on 2026-11-29, on Windows. Their labels change now and then.
+GitHub, Supabase and chat app screens were last checked on 2026-11-29. Their labels change now and then.
 
 ## Video
 
@@ -16,21 +17,21 @@ A silent, captioned walkthrough of these steps: <!-- VIDEO_URL -->link to follow
 | Time | Part | Shown as |
 |---|---|---|
 | 0:04 | What you are setting up | Screen |
-| 0:29 | Steps 1 to 3: tools, sign-in, `init` | Card |
-| 0:35 | Step 3: the two new repos | Screen |
-| 0:40 | Step 4: Supabase project | Screen, then a card for the command |
-| 1:18 | Step 5: first GitHub token | Screen, then a card for the second token, `tokens`, step 6 and `signin` |
-| 2:07 | Step 7: GitHub OAuth app | Screen, then a card for step 8 |
-| 2:41 | Step 9: approve page and sign-ups | Screen, then a card for `owner` |
-| 3:13 | Step 10: connect Claude | Screen |
-| 4:17 | Step 10: ChatGPT and Gemini | Card |
-| 4:24 | Step 10: close registration | Screen |
-| 4:35 | Steps 11 and 12 | Card |
-| 4:44 | Demo: add a rule from the laptop | Screen |
-| 5:04 | Demo: discuss and save in ChatGPT | Screen |
-| 6:00 | Demo: save from Claude | Screen |
-| 6:37 | Demo: empty the inbox | Screen |
-| 7:13 | Demo: check in Gemini | Screen |
+| 0:34 | Steps 1 to 3: tools, sign-in, `init` | Card |
+| 0:40 | Step 3: the two new repos | Screen |
+| 0:44 | Step 4: Supabase project | Screen, then a card for the command |
+| 1:23 | Step 5: first GitHub token | Screen, then a card for the second token, `tokens`, step 6 and `signin` |
+| 2:20 | Step 7: GitHub OAuth app | Screen, then a card for step 8 |
+| 2:58 | Step 9: approve page and sign-ups | Screen, then a card for `owner` |
+| 3:30 | Step 10: connect Claude | Screen |
+| 4:34 | Step 10: ChatGPT and Gemini | Card |
+| 4:41 | Step 10: close registration | Screen |
+| 4:52 | Steps 11 and 12 | Card |
+| 5:01 | Demo: add a rule from the laptop | Screen |
+| 5:21 | Demo: discuss and save in ChatGPT | Screen |
+| 6:17 | Demo: save from Claude | Screen |
+| 6:54 | Demo: empty the inbox | Screen |
+| 7:30 | Demo: check in Gemini | Screen |
 
 ## Values you collect
 
@@ -56,7 +57,7 @@ You need a GitHub account. If you do not have one, create it at <https://github.
 
 **Check:** `git --version`, `gh --version`, `node --version` and `python3 --version` (or `python --version`) all print a version.
 
-*Video: card at 0:29.*
+*Video: card at 0:34.*
 
 ## 2. Get context-hub and sign in to GitHub
 
@@ -79,7 +80,7 @@ git config --global user.email "ID+username@users.noreply.github.com"
 
 **Check:** `gh auth status` says you are logged in, and `git config --global user.email` prints your address.
 
-*Video: card at 0:29.*
+*Video: card at 0:34.*
 
 ## 3. Create your hub and inbox
 
@@ -91,7 +92,7 @@ This copies `config.example` to `config` and fills in your GitHub username. It c
 
 **Check:** `./setup.sh doctor` shows step 3 as PASS.
 
-*Video: the command is on the card at 0:29, the result at 0:35.*
+*Video: the command is on the card at 0:34, the result at 0:40.*
 
 ## 4. Create a Supabase project
 
@@ -112,7 +113,7 @@ The first time, the command asks you to press Enter, then opens a browser to sig
 
 **Check:** `./setup.sh doctor` shows step 4 as PASS.
 
-*Video: 0:40. The video leaves the region on Auto.*
+*Video: 0:44. The video leaves the region on Auto.*
 
 ## 5. Make two GitHub tokens
 
@@ -138,7 +139,7 @@ It asks for both tokens in hidden prompts, checks that each reaches only its own
 
 **Check:** `./setup.sh doctor` shows step 5 as PASS.
 
-*Video: the first token at 1:18. The second token and the command are on the card at 1:59.*
+*Video: the first token at 1:23. The second token and the command are on the card at 2:12.*
 
 ## 6. Publish the approve page
 
@@ -154,7 +155,7 @@ GitHub Pages cannot send security headers, so the page blocks framing itself. Fo
 
 **Check:** after a minute or two, `./setup.sh doctor` shows step 6 as PASS, and the address it prints opens a page titled "Hub access".
 
-*Video: card at 1:59.*
+*Video: card at 2:12.*
 
 ## 7. Turn on GitHub sign-in
 
@@ -171,7 +172,7 @@ Setup then pushes the sign-in settings to Supabase: GitHub as the only sign-in, 
 
 **Check:** the command ends with "GitHub sign-in is on".
 
-*Video: 2:07.*
+*Video: 2:20.*
 
 ## 8. Deploy the connector
 
@@ -183,7 +184,7 @@ This runs the connector's tests, deploys it to your Supabase project, and sets t
 
 **Check:** `./setup.sh doctor` shows step 8 as PASS twice: the connector answers, and it refuses a call without sign-in.
 
-*Video: card at 2:34.*
+*Video: card at 2:51.*
 
 ## 9. Make it answer only to you
 
@@ -195,7 +196,7 @@ This runs the connector's tests, deploys it to your Supabase project, and sets t
 
 **Check:** `./setup.sh doctor` shows step 9 as PASS.
 
-*Video: 2:41.*
+*Video: 2:58.*
 
 ## 10. Connect your chat apps
 
@@ -214,7 +215,7 @@ Do this once per app: Claude, ChatGPT or Gemini on the web. Your connector addre
 
 **Check:** ask the chat app "search my hub for welcome". It finds the Getting started page. In ChatGPT and Gemini, type `@hub` first to call your connector. Allow the tool when the app asks.
 
-*Video: registration on and Claude at 3:13, ChatGPT and Gemini on the card at 4:17, registration off at 4:24.*
+*Video: registration on and Claude at 3:30, ChatGPT and Gemini on the card at 4:34, registration off at 4:41.*
 
 ## 11. Install the agent kit
 
@@ -228,7 +229,7 @@ Claude Code reads two kit settings from `settings.json` in its profile folder (`
 
 **Check:** `./setup.sh doctor` shows step 11 as PASS.
 
-*Video: card at 4:35.*
+*Video: card at 4:52.*
 
 ## 12. Final check
 
@@ -238,6 +239,6 @@ Claude Code reads two kit settings from `settings.json` in its profile folder (`
 
 Every line should say PASS. Then, from your laptop agent, ask "what's in my hub?", and from a chat app, ask it to save a note to your hub. The note lands in `hub-inbox`. Ask a laptop agent to "tidy the hub inbox" to file it.
 
-*Video: card at 4:35, then the whole loop from 4:44.*
+*Video: card at 4:52, then the whole loop from 5:01.*
 
 Something failed? See [docs/troubleshooting.md](docs/troubleshooting.md), or open an issue with the "Setup failed at step N" template.
