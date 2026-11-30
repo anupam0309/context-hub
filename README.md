@@ -12,7 +12,9 @@
 
 **Free and open source.** The free plans of GitHub and Supabase run it, and setup takes about 30 minutes.
 
-<!-- hero GIF and film link: added after the first recorded setup run -->
+<p align="center"><a href="https://youtu.be/sz6JtrmxEro"><img src="docs/media/setup-video.jpg" width="640" alt="Watch the 8-minute setup walkthrough on YouTube: Claude, ChatGPT and Gemini plugged into one memory."></a></p>
+
+<p align="center"><b><a href="https://youtu.be/sz6JtrmxEro">Watch the 8-minute setup walkthrough</a></b> · <a href="SETUP.md">Written guide</a></p>
 
 ## What it is
 
