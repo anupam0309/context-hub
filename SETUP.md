@@ -12,7 +12,7 @@ GitHub, Supabase and chat app screens were last checked on 2026-11-29. Their lab
 
 ## Video
 
-A silent, captioned walkthrough of these steps: <!-- VIDEO_URL -->link to follow. Its captions use the same step numbers. Waiting time is sped up. Private values appear as placeholders, such as `<you>` and `<project-ref>`. Steps done in a terminal appear as a card with the commands: follow this page for those.
+A silent, captioned walkthrough of these steps: <https://youtu.be/sz6JtrmxEro>. Its captions use the same step numbers. Waiting time is sped up. Private values appear as placeholders, such as `<you>` and `<project-ref>`. Steps done in a terminal appear as a card with the commands: follow this page for those.
 
 | Time | Part | Shown as |
 |---|---|---|
